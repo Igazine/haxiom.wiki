@@ -2,9 +2,16 @@
 
 Modular script imports via `moduleResolver`, compile-time interface proxy generator (`haxiom.construct`), standard library emulation, and embedded script resources (`@:haxiom.resource`).
 
+## Table of Contents
+
+- [1. Modular Scripting and Dependency Loading](#1-modular-scripting-and-dependency-loading)
+- [2. Automated Compile-Time Interface Proxy Generator (`haxiom.construct`)](#2-automated-compile-time-interface-proxy-generator-haxiomconstruct)
+- [3. Under the Hood: Built-in Standard Library Emulation](#3-under-the-hood-built-in-standard-library-emulation)
+- [4. Embedded Script Resources (`@:haxiom.resource`)](#4-embedded-script-resources-haxiomresource)
+
 ---
 
-## 8. Modular Scripting and Dependency Loading
+## 1. Modular Scripting and Dependency Loading
 
 To build modular script architectures where multiple script files import and depend on one another, Haxiom provides two main strategies:
 
@@ -87,7 +94,7 @@ Promise.all([for (dep in dependencies) fetchDep(dep)]).then(() -> {
 
 ---
 
-## 17. Automated Compile-Time Interface Proxy Generator (`haxiom.construct`)
+## 2. Automated Compile-Time Interface Proxy Generator (`haxiom.construct`)
 
 ### The Challenge
 A common use-case for Haxiom is to write modular guest classes (e.g. plugins or mods) that implement a shared interface defined by the host application.
@@ -180,7 +187,7 @@ var plugin = haxiom.construct(IPlugin, "my.package.Plugin");
 
 ---
 
-## 19. Under the Hood: Built-in Standard Library Emulation
+## 3. Under the Hood: Built-in Standard Library Emulation
 
 Haxiom comes with a lightweight, built-in emulation layer for standard Haxe classes (`Math`, `String`, `Array`, `Map`, `Date`, `Xml`, `StringTools`, `List`, and `Std`) to ensure guest scripts can compile and execute using core Haxe expressions out of the box.
 
@@ -218,7 +225,7 @@ std.customHelper = function(x:Int) {
 
 ---
 
-## 41. Embedded Script Resources (`@:haxiom.resource`)
+## 4. Embedded Script Resources (`@:haxiom.resource`)
 
 Haxiom supports embedding static binary files (images, audio, configuration files, text assets) directly into compiled script bytecode using `@:haxiom.resource('./relative/path.ext')`.
 
@@ -283,6 +290,3 @@ if (info.embeddedResources != null) {
 ```
 
 ---
-
----
-

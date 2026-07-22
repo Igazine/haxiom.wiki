@@ -2,9 +2,16 @@
 
 OOP features in Haxiom: method overrides (`override`), abstract classes and methods, function binding (`.bind()`), and native integration rules.
 
+## Table of Contents
+
+- [1. Native Integration Rules & Framework Limitations](#1-native-integration-rules-framework-limitations)
+- [2. Method Overrides (`override` keyword)](#2-method-overrides-override-keyword)
+- [3. Abstract Classes and Methods](#3-abstract-classes-and-methods)
+- [4. Function Binding (`.bind()`)](#4-function-binding-bind)
+
 ---
 
-## 16. Native Integration Rules & Framework Limitations
+## 1. Native Integration Rules & Framework Limitations
 
 Haxiom is designed as a platform-agnostic, sandboxed scripting engine. To integrate it successfully into larger Haxe-based systems, you must understand how to navigate target compilation optimizations and external framework boundaries.
 
@@ -48,7 +55,7 @@ No special conditional compilation (`#if !macro`) is required for integration co
 
 ---
 
-## 24. Method Overrides (`override` keyword)
+## 2. Method Overrides (`override` keyword)
 
 ### The Concept
 Haxiom enforces standard Haxe rules for method overriding. When a subclass method overrides a parent class method, it **must** be declared using the `override` keyword. 
@@ -83,7 +90,7 @@ class Child extends Parent {
 
 ---
 
-## 25. Abstract Classes and Methods
+## 3. Abstract Classes and Methods
 
 ### The Concept
 Haxiom supports `abstract class` declarations and `abstract` methods (methods ending in a semicolon with no body). This allows writing abstract base blueprints for guest scripts.
@@ -113,7 +120,7 @@ class Dog extends Animal {
 
 ---
 
-## 26. Function Binding (`.bind()`)
+## 4. Function Binding (`.bind()`)
 
 ### The Concept
 Standard Haxe supports partial function application using the `.bind()` method on closures and function references. 
@@ -134,6 +141,3 @@ function main() {
 ```
 
 ---
-
----
-

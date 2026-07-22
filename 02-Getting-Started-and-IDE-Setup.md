@@ -2,6 +2,14 @@
 
 Setup instructions, IDE-friendly host interop (`#if !haxiom_script`), entry points (`main()`), static scoping, instance reusability, and calling script methods from host code.
 
+## Table of Contents
+
+- [1. IDE-Friendly Host Interop (`#if !haxiom_script` dummy scope pattern)](#1-ide-friendly-host-interop-if-haxiom_script-dummy-scope-pattern)
+- [2. Automatic Entry Point Execution (`main()`)](#2-automatic-entry-point-execution-main)
+- [3. Implicit Static Scoping inside Static Methods](#3-implicit-static-scoping-inside-static-methods)
+- [4. Sequential Execution vs Clean Slate (Instance Reusability)](#4-sequential-execution-vs-clean-slate-instance-reusability)
+- [5. Calling Script Functions and Methods Directly from the Host](#5-calling-script-functions-and-methods-directly-from-the-host)
+
 ---
 
 ## 1. IDE-Friendly Host Interop (`#if !haxiom_script` dummy scope pattern)
@@ -102,7 +110,7 @@ trace("Coordinates: ", x, y); // Logs: Coordinates: 10, 20
 
 ---
 
-## 5. Sequential Execution vs Clean Slate (Instance Reusability)
+## 4. Sequential Execution vs Clean Slate (Instance Reusability)
 
 ### The Mechanism
 Haxiom supports reusing a single `Haxiom` instance sequentially to interpret/execute multiple scripts. 
@@ -128,7 +136,7 @@ Instantiate a new `Haxiom` object every time you run a script when:
 
 ---
 
-## 6. Calling Script Functions and Methods Directly from the Host
+## 5. Calling Script Functions and Methods Directly from the Host
 
 ### `Haxiom.interpret()` vs `Haxiom.execute()`
 
@@ -182,6 +190,3 @@ trace(instanceResult); // Outputs: 40
 ```
 
 ---
-
----
-

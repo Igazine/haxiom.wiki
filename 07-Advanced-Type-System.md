@@ -2,9 +2,18 @@
 
 Scope-aware namespacing, wildcard imports (`import package.*;`), `enum abstract` definitions, anonymous structure extensions (`> Parent`), generic constraints (`T:Constraint`), and abstract/generic limitations.
 
+## Table of Contents
+
+- [1. Host-Driven Dynamic Namespacing & Scope-Aware Shadowing](#1-host-driven-dynamic-namespacing-scope-aware-shadowing)
+- [2. Wildcard Package Imports (`import package.*;`)](#2-wildcard-package-imports-import-package)
+- [3. `enum abstract` Definitions & Value Synthesis](#3-enum-abstract-definitions-value-synthesis)
+- [4. Anonymous Structure Extensions (`> ParentTypedef`)](#4-anonymous-structure-extensions-parenttypedef)
+- [5. Generic Type Parameter Constraints (`T:Constraint`)](#5-generic-type-parameter-constraints-tconstraint)
+- [6. Abstract Types, Generic Types, & Compile-Time Metaprogramming Limitations](#6-abstract-types-generic-types-compile-time-metaprogramming-limitations)
+
 ---
 
-## 20. Host-Driven Dynamic Namespacing & Scope-Aware Shadowing
+## 1. Host-Driven Dynamic Namespacing & Scope-Aware Shadowing
 
 ### The Challenge
 In host applications running dynamic third-party plugins (such as games loading player mods), loading multiple script files on separate `Haxiom` instances avoids class name collisions but introduces a massive memory footprint and makes event broadcasting complex.
@@ -46,7 +55,7 @@ var msgB = engine.resolveField(instB, "getMsg")();
 
 ---
 
-## 36. Wildcard Package Imports (`import package.*;`)
+## 2. Wildcard Package Imports (`import package.*;`)
 
 Haxiom supports package-wide wildcard import syntax inside guest scripts:
 
@@ -78,7 +87,7 @@ When a wildcard import (such as `import package.path.*;`) is executed:
 
 ---
 
-## 37. `enum abstract` Definitions & Value Synthesis
+## 3. `enum abstract` Definitions & Value Synthesis
 
 Haxiom natively supports Haxe 4 `enum abstract` type definitions inside guest scripts:
 
@@ -108,7 +117,7 @@ enum abstract Status(String) {
 
 ---
 
-## 38. Anonymous Structure Extensions (`> ParentTypedef`)
+## 4. Anonymous Structure Extensions (`> ParentTypedef`)
 
 Haxiom supports structure extension syntax inside `typedef` or anonymous structure type declarations:
 
@@ -133,7 +142,7 @@ When type-checked or evaluated, fields from all parent structure extensions are 
 
 ---
 
-## 39. Generic Type Parameter Constraints (`T:Constraint`)
+## 5. Generic Type Parameter Constraints (`T:Constraint`)
 
 Haxiom supports type parameter constraints on classes, interfaces, typedefs, and functions (e.g. `<T:IRenderable>`):
 
@@ -164,7 +173,7 @@ class Container<T:Measurable> {
 
 ---
 
-## 47. Abstract Types, Generic Types, & Compile-Time Metaprogramming Limitations
+## 6. Abstract Types, Generic Types, & Compile-Time Metaprogramming Limitations
 
 In standard Haxe, **Abstract Types** (`abstract Name(Type)`) and **Generic Classes** (`@:generic class Container<T>`) are compile-time constructs. The official Haxe compiler erases abstract wrappers into underlying types and monomorphizes generic classes at build time.
 
@@ -206,6 +215,3 @@ Due to Haxiom operating at runtime without the full Haxe compiler macro/monomorp
 - **Use `typedef` for Data Contracts**: Instead of wrapping script data in complex abstract types, use structural `typedef` definitions (`typedef Point = {x:Float, y:Float}`) which are lightweight and fully type-checked.
 - **Expose Host Abstracts via FFI**: If your application relies on complex abstract types with custom operator logic, define and expose them from the host application using `FFI.registerClass` or `@:haxiom.expose`.
 - **Use `HostRef<T>` for Opaque Host Handles**: For host-side generic or abstract references that scripts should not inspect, wrap them in `haxiom.HostRef<T>`.
-
----
-

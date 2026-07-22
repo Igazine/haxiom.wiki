@@ -2,9 +2,14 @@
 
 Host callbacks for runtime errors (`onRuntimeError`), namespace halting, manual script `throw` execution, line/column error coordinates, and visual code pointers.
 
+## Table of Contents
+
+- [1. Callbacks-Based Error Handling & Namespace Halting](#1-callbacks-based-error-handling-namespace-halting)
+- [2. Manual `throw` Execution in Guest Scripts](#2-manual-throw-execution-in-guest-scripts)
+
 ---
 
-## 21. Callbacks-Based Error Handling & Namespace Halting
+## 1. Callbacks-Based Error Handling & Namespace Halting
 
 Haxiom provides a callbacks-based, unified error handling system that separates compilation issues from execution-phase crashes, allowing hosts to keep their plugin setups stable and responsive.
 
@@ -32,7 +37,7 @@ engine.onRuntimeError = function(e:ScriptException) {
 
 ---
 
-## 43. Manual `throw` Execution in Guest Scripts
+## 2. Manual `throw` Execution in Guest Scripts
 
 Guest scripts in Haxiom can manually throw exceptions using standard Haxe `throw` statements (e.g. `throw "Error message"`, `throw 404`, or `throw { code: 500, message: "Internal Error" }`).
 
@@ -89,6 +94,3 @@ throw { code: 404, message: "Resource Not Found" };
   The `ScriptException` is thrown directly to the host's native `try { ... } catch (e:ScriptException)` block.
 
 ---
-
----
-

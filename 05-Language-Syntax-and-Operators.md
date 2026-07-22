@@ -2,9 +2,19 @@
 
 Complete reference matrix for Haxe constants, literals, operators, precedence, string interpolation, comprehensions, rest arguments (`...args`), finals, and semicolon rules.
 
+## Table of Contents
+
+- [1. Haxe Constants & Literals Support Matrix](#1-haxe-constants-literals-support-matrix)
+- [2. Haxe Operators Support Matrix](#2-haxe-operators-support-matrix)
+- [3. String Interpolation & Comprehensions](#3-string-interpolation-comprehensions)
+- [4. Rest Arguments (`...args`)](#4-rest-arguments-args)
+- [5. Finals & Constants](#5-finals-constants)
+- [6. Semicolon Enforcement Rules](#6-semicolon-enforcement-rules)
+- [7. Comment Blocks & Syntax](#7-comment-blocks-syntax)
+
 ---
 
-## 9. Haxe Constants & Literals Support Matrix
+## 1. Haxe Constants & Literals Support Matrix
 
 The table below outlines which Haxe constants, literals, and keywords are supported in Haxiom, along with key limitations to keep in mind when writing guest scripts:
 
@@ -31,7 +41,7 @@ The table below outlines which Haxe constants, literals, and keywords are suppor
 
 ---
 
-## 10. Haxe Operators Support Matrix
+## 2. Haxe Operators Support Matrix
 
 The table below outlines the support and behavior for Haxe operators in Haxiom:
 
@@ -91,7 +101,7 @@ Haxiom parses the following operators with correct Haxe precedence rules and ass
 
 ---
 
-## 12. String Interpolation & Comprehensions
+## 3. String Interpolation & Comprehensions
 
 Haxiom supports standard Haxe-style single-quoted string interpolation, array comprehensions, and map comprehensions in both VM and AST execution modes.
 
@@ -138,7 +148,7 @@ trace(b.get(4)); // Logs: number 4
 
 ---
 
-## 13. Rest Arguments (`...args`)
+## 4. Rest Arguments (`...args`)
 
 Haxiom supports standard Haxe rest arguments using the prefix `...` syntax (e.g. `...args:Dynamic`).
 
@@ -167,7 +177,7 @@ log("hello", "world", {name: "Tamas"}, 44);
 
 ---
 
-## 14. Finals & Constants
+## 5. Finals & Constants
 
 Haxiom provides compile-time and runtime mutability checks to enforce read-only variables and fields declared with the `final` keyword.
 
@@ -199,7 +209,7 @@ class Demo {
 
 ---
 
-## 15. Semicolon Enforcement Rules
+## 6. Semicolon Enforcement Rules
 
 To align with standard Haxe compiler syntax rules, Haxiom strictly enforces semicolons on all statement-level expressions and declarations.
 
@@ -220,7 +230,7 @@ In line with standard Haxe syntax, semicolons are NOT required or expected in th
 
 ---
 
-## 34. Comment Blocks & Syntax
+## 7. Comment Blocks & Syntax
 
 Haxiom supports standard Haxe syntax for both line-level and block-level comments inside guest scripts:
 
@@ -243,6 +253,3 @@ Block comments begin with `/*` and end with `*/`. They can span across multiple 
 ```
 
 ---
-
----
-

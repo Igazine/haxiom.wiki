@@ -2,9 +2,18 @@
 
 Bytecode compilation CLI (`haxiom-cli`), preprocessor conditionals (`#if`), keyword restrictions (`inline`/`extern`), metadata tags (`@:keep`), and macro limitations.
 
+## Table of Contents
+
+- [1. Metadata Limitation in Guest Scripts](#1-metadata-limitation-in-guest-scripts)
+- [2. Haxe Macros Limitation in Guest Scripts](#2-haxe-macros-limitation-in-guest-scripts)
+- [3. Bytecode Compilation Command Line Interface (CLI)](#3-bytecode-compilation-command-line-interface-cli)
+- [4. Preprocessor & Compiler Conditionals](#4-preprocessor-compiler-conditionals)
+- [5. Keyword Restrictions: `inline` vs. `extern`](#5-keyword-restrictions-inline-vs-extern)
+- [6. Supported Built-In Metadata Tags](#6-supported-built-in-metadata-tags)
+
 ---
 
-## 23. Metadata Limitation in Guest Scripts
+## 1. Metadata Limitation in Guest Scripts
 
 ### The Limitation
 Haxe's own built-in metadata (such as `@:keep`, `@:deprecated`, etc.) and general custom metadata tags are **not supported** inside Haxiom guest scripts. 
@@ -17,7 +26,7 @@ While Haxiom's parser will successfully parse metadata notation (using the `@` s
 
 ---
 
-## 27. Haxe Macros Limitation in Guest Scripts
+## 2. Haxe Macros Limitation in Guest Scripts
 
 ### The Limitation
 Haxe's compile-time macro functions (declared with the `macro` keyword) are **not supported** inside Haxiom guest scripts. 
@@ -28,7 +37,7 @@ While Haxiom features its own internal macro expansion system for evaluating whi
 
 ---
 
-## 29. Bytecode Compilation Command Line Interface (CLI)
+## 3. Bytecode Compilation Command Line Interface (CLI)
 
 Haxiom provides a built-in command line interface to compile Haxe guest scripts into bytecode `.hxbc` files.
 
@@ -60,7 +69,7 @@ By default, the CLI tool outputs files with the `.hxbc` extension (written to th
 
 ---
 
-## 31. Preprocessor & Compiler Conditionals
+## 4. Preprocessor & Compiler Conditionals
 
 ### Strict Sandbox Restriction
 To prevent target-specific dependencies from leaking into guest scripts (which would break their cross-target compatibility), guest scripts are restricted to using only `"haxiom_script"` and `"haxiom.script"` compiler conditionals (along with logical operations like `!`, `&&`, and `||`). 
@@ -96,7 +105,7 @@ class Demo {
 
 ---
 
-## 32. Keyword Restrictions: `inline` vs. `extern`
+## 5. Keyword Restrictions: `inline` vs. `extern`
 
 Haxiom enforces specific rules for the Haxe keywords `inline` and `extern` to maintain sandboxing safety and copy-paste code compatibility:
 
@@ -117,7 +126,7 @@ The `extern` keyword is used in standard Haxe to define bindings to external pla
 
 ---
 
-## 33. Supported Built-In Metadata Tags
+## 6. Supported Built-In Metadata Tags
 
 Haxiom implements native support (both compile-time and runtime) for a specific set of Haxe's built-in metadata tags:
 
@@ -131,6 +140,3 @@ Haxiom implements native support (both compile-time and runtime) for a specific 
 * **`@:keepSub`**: Extends `@:keep` behavior transitively to the annotated class and all of its subclasses. Any subclass extending a class marked with `@:keepSub` will automatically be preserved from DCE.
 
 ---
-
----
-

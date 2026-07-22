@@ -2,9 +2,14 @@
 
 In-depth guide to `haxiom.HostRef<T>` opaque black-box handles and the 5 architectural patterns for passing host classes, structs, and enums to scripts.
 
+## Table of Contents
+
+- [1. Opaque Host Handles via `haxiom.HostRef<T>`](#1-opaque-host-handles-via-haxiomhostreft)
+- [2. Handing Over Custom & Complex Types to Guest Scripts](#2-handing-over-custom-complex-types-to-guest-scripts)
+
 ---
 
-## 44. Opaque Host Handles via `haxiom.HostRef<T>`
+## 1. Opaque Host Handles via `haxiom.HostRef<T>`
 
 When host applications need to share host-side objects (`Sprite`, `Socket`, `DatabaseHandle`) with guest scripts without exposing their internal fields, properties, or display structures, Haxiom provides **`haxiom.HostRef<T>`**.
 
@@ -85,7 +90,7 @@ class GameScript {
 
 ---
 
-## 45. Handing Over Custom & Complex Types to Guest Scripts
+## 2. Handing Over Custom & Complex Types to Guest Scripts
 
 When building host-script architectures, host applications frequently need to hand over custom host types (host classes, UI controls, data structs, enums, or native handles) to guest scripts. Haxiom provides 5 architectural patterns for handing over complex types, each tailored to specific security and access requirements.
 
@@ -205,6 +210,3 @@ haxiom.setGlobal("currentState", GameState.Playing(100));
 - **Runtime Execution**: Scripts can pattern-match enum variants in `switch` statements, extract payloads, and construct enum values.
 
 ---
-
----
-

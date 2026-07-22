@@ -2,9 +2,18 @@
 
 Complete security reference for sandboxing host objects, property walk protection (`setFieldAccessFilter`), secure host globals, instruction budgets (`maxInstructions`), and meta-scripting risks.
 
+## Table of Contents
+
+- [1. Sandboxing Host Objects (The Proxy/Wrapper Pattern)](#1-sandboxing-host-objects-the-proxywrapper-pattern)
+- [2. Deterministic Loop & Instruction Safeguard](#2-deterministic-loop-instruction-safeguard)
+- [3. Meta-Scripting & Sandboxing Risks](#3-meta-scripting-sandboxing-risks)
+- [4. Secure Host Globals (Final-by-Default `setGlobal`)](#4-secure-host-globals-final-by-default-setglobal)
+- [5. Sandboxing Architecture: Whitelist Guards vs. Proxy Patterns](#5-sandboxing-architecture-whitelist-guards-vs-proxy-patterns)
+- [6. Host Security & Property Walk Protection (`setFieldAccessFilter`)](#6-host-security-property-walk-protection-setfieldaccessfilter)
+
 ---
 
-## 7. Sandboxing Host Objects (The Proxy/Wrapper Pattern)
+## 1. Sandboxing Host Objects (The Proxy/Wrapper Pattern)
 
 ### The Challenge
 If you pass a raw native host object (like a Feathers UI `LayoutGroup` or OpenFL `Sprite`) directly to the guest script (e.g. as a global variable), the script can access any of its native properties at runtime (such as `.parent`, `.stage`, or parent application instances). This allows scripts to walk up the visual tree, potentially escaping the sandbox, even if the variable in the script is annotated with a restrictive interface type like `ILayoutGroup` (which doesn't define those properties).
@@ -53,7 +62,7 @@ class Sandboxing {
 
 ---
 
-## 11. Deterministic Loop & Instruction Safeguard
+## 2. Deterministic Loop & Instruction Safeguard
 
 To protect host applications from hanging or locking due to infinite loops (`while(true)`, deep/infinite recursion, etc.) in guest scripts, Haxiom provides a deterministic execution limit safeguard.
 
@@ -93,7 +102,7 @@ try {
 
 ---
 
-## 22. Meta-Scripting & Sandboxing Risks
+## 3. Meta-Scripting & Sandboxing Risks
 
 ### The Challenge of Meta-Scripting
 Meta-scripting refers to initializing a Haxiom engine *inside* a running Haxiom guest script (e.g. `var nested = new haxiom.Haxiom();`). 
@@ -115,7 +124,7 @@ If meta-scripting is explicitly exposed, implementing external safeguards (such 
 
 ---
 
-## 28. Secure Host Globals (Final-by-Default `setGlobal`)
+## 4. Secure Host Globals (Final-by-Default `setGlobal`)
 
 ### The Concept
 When the Host application injects variables into the guest script using `setGlobal`, these variables are declared as **final (read-only) by default**. This prevents guest scripts from accidentally or maliciously re-assigning top-level Host variables (which could break Host execution state or leak resources).
@@ -168,7 +177,7 @@ engine.setGlobal("myObj", safeProxy); // Script can read via myObj.getAge() but 
 
 ---
 
-## 30. Sandboxing Architecture: Whitelist Guards vs. Proxy Patterns
+## 5. Sandboxing Architecture: Whitelist Guards vs. Proxy Patterns
 
 Haxiom utilizes two complementary levels of sandboxing to maintain host security while allowing fine-grained scripting flexibility:
 
@@ -196,7 +205,7 @@ Haxiom utilizes two complementary levels of sandboxing to maintain host security
 
 ---
 
-## 42. Host Security & Property Walk Protection (`setFieldAccessFilter`)
+## 6. Host Security & Property Walk Protection (`setFieldAccessFilter`)
 
 When passing host objects or display containers to guest scripts, scripts might attempt to access host ancestors by traversing properties like `.parent.parent`, `.stage`, or `.root`. Haxiom provides multiple layers of defense to prevent scripts from hijacking or escaping to host objects.
 
@@ -351,6 +360,3 @@ haxiom.setGlobal("NetworkAPI", {
 3. **Decoupled Engine API**: Guest scripts interact with stable, domain-specific proxy interfaces rather than internal implementation details of the host framework.
 
 ---
-
----
-

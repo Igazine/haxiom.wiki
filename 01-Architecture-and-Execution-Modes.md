@@ -2,9 +2,14 @@
 
 Comprehensive guide to Haxiom's dual-engine architecture (AST Interpreter vs. HXBC Bytecode VM), execution pipeline, memory limits, and bytecode compression.
 
+## Table of Contents
+
+- [1. Memory Allocation Watchdog & Limits](#1-memory-allocation-watchdog-limits)
+- [2. LZ4 Bytecode Compression & HXBC Inspector CLI](#2-lz4-bytecode-compression-hxbc-inspector-cli)
+
 ---
 
-## 35. Memory Allocation Watchdog & Limits
+## 1. Memory Allocation Watchdog & Limits
 
 Haxiom implements a virtualized memory watchdog to protect host applications from memory leaks, runaway allocations, or out-of-memory (OOM) crashes caused by malicious or buggy guest scripts.
 
@@ -39,7 +44,7 @@ It is important to distinguish between **logical allocation units** inside Haxio
 
 ---
 
-## 40. LZ4 Bytecode Compression & HXBC Inspector CLI
+## 2. LZ4 Bytecode Compression & HXBC Inspector CLI
 
 Haxiom provides pure Haxe LZ4 compression for `.hxbc` bytecode files and an inspection utility for host developers.
 
@@ -171,6 +176,3 @@ if (info.status == "ENCRYPTED") {
 ```
 
 ---
-
----
-

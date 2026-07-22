@@ -2,9 +2,13 @@
 
 Sub-second live hot-reloading architecture, `haxiom.dispose()` lifecycle, cache flushing, and fault-tolerant development workflows.
 
+## Table of Contents
+
+- [1. Hot-Reloading & Live Script Development](#1-hot-reloading-live-script-development)
+
 ---
 
-## 46. Hot-Reloading & Live Script Development
+## 1. Hot-Reloading & Live Script Development
 
 Haxiom is designed from the ground up for sub-millisecond script reloading. Because Haxiom operates as an isolated, sandboxed VM/Interpreter inside your Haxe application, host applications can implement live hot-reloading (e.g. updating UI layouts, game balance scripts, or event handlers on the fly) **without restarting the host application process**.
 
@@ -64,6 +68,3 @@ class UIHostApplication {
 ---
 
 ---
-
----
-

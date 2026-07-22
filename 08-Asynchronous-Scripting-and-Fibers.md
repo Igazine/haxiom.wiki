@@ -2,9 +2,13 @@
 
 Non-blocking asynchronous script execution using user-land cooperative fibers (`VMFiber`) and implicit `HaxiomHost.await()` detection.
 
+## Table of Contents
+
+- [1. Asynchronous Scripting (Fibers) & Implicit Async Detection](#1-asynchronous-scripting-fibers-implicit-async-detection)
+
 ---
 
-## 18. Asynchronous Scripting (Fibers) & Implicit Async Detection
+## 1. Asynchronous Scripting (Fibers) & Implicit Async Detection
 
 ### The Mechanism
 Haxiom supports non-blocking cooperative asynchronous execution. Unlike native platforms that use OS-level threads or standard Haxe which relies on callbacks or native async macros, Haxiom executes guest code on user-land virtual machine **Fibers** (`VMFiber`).
@@ -37,6 +41,3 @@ class QuestBehavior {
 ```
 
 ---
-
----
-
