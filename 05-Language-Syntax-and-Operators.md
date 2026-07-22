@@ -6,12 +6,12 @@ Complete reference matrix for Haxe constants, literals, operators, precedence, s
 
 - [1. Haxe Constants & Literals Support Matrix](#1-haxe-constants-literals-support-matrix)
 - [2. Haxe Operators Support Matrix](#2-haxe-operators-support-matrix)
-- [3. String Interpolation & Comprehensions](#3-string-interpolation-comprehensions)
+- [3. String Interpolation & Comprehensions](#3-string-interpolation--comprehensions)
 - [4. Rest Arguments (`...args`)](#4-rest-arguments-args)
-- [5. Finals & Constants](#5-finals-constants)
+- [5. Finals & Constants](#5-finals--constants)
 - [6. Semicolon Enforcement Rules](#6-semicolon-enforcement-rules)
-- [7. Comment Blocks & Syntax](#7-comment-blocks-syntax)
-- [8. Preprocessor & Compiler Conditionals](#8-preprocessor-compiler-conditionals)
+- [7. Comment Blocks & Syntax](#7-comment-blocks--syntax)
+- [8. Preprocessor & Compiler Conditionals](#8-preprocessor--compiler-conditionals)
 - [9. Keyword Restrictions: `inline` vs. `extern`](#9-keyword-restrictions-inline-vs-extern)
 - [10. Supported Built-In Metadata Tags](#10-supported-built-in-metadata-tags)
 
