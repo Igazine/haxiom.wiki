@@ -107,4 +107,21 @@ Sub-second live hot-reloading architecture, `haxiom.dispose()` lifecycle, cache 
 - 1. Hot-Reloading & Live Script Development
 
 ### [Tooling & Bytecode CLI](12-Tooling-and-CLI)
-Bytecode compilation & inspection CLI (`haxelib run haxiom bc/inspect`)
+Bytecode compilation & inspection CLI (`haxelib run haxiom bc/inspect`).
+
+**Topics Covered**:
+- 1. Metadata Limitation in Guest Scripts
+- 2. Haxe Macros Limitation in Guest Scripts
+- 3. Bytecode Compilation & Inspection Command Line Interface (CLI)
+
+### [Best Practices & Security Guidelines](13-Best-Practices)
+Essential guidelines, safety patterns, error-handling callbacks, proxy wrapping, resource disposal, and IDE setup.
+
+**Topics Covered**:
+- 1. Always Capture Compiler and Runtime Errors in Your Host App
+- 2. Never Expose Native Host Objects Directly (Use Proxies & HostRef<T>)
+- 3. Avoid Abstract Types, Generic Constraints, and Complex Metaprogramming in Guest Scripts
+- 4. Set Hard Limits for Memory and Instruction Execution Budgets
+- 5. Explicitly Dispose Engines (`engine.dispose()`) to Prevent Memory & Fiber Leaks
+- 6. Use `#if !haxiom_script` Dummy Scopes for IDE Auto-Complete
+

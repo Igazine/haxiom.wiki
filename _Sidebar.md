@@ -13,3 +13,6 @@
 - [Modular Scripting, FFI & Resources](10-Modular-Scripting-and-Resources)
 - [Hot-Reloading & Live Script Development](11-Hot-Reloading-and-Live-Development)
 - [Tooling & Bytecode CLI](12-Tooling-and-CLI)
+
+### Guides
+- [Best Practices & Security Guidelines](13-Best-Practices)
