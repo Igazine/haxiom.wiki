@@ -6,6 +6,22 @@ Designed for game engines, desktop/mobile applications, UI systems, and plugin/m
 
 ---
 
+## Project Vision & Goals
+
+Haxiom was created to fill a long-standing gap in the Haxe ecosystem: **a native, secure, cross-target scripting engine tailored specifically for Haxe developers**.
+
+### Why Haxiom?
+* **A True Core Scripting Engine for Haxe**: Historically, running dynamic scripts in Haxe required platform-specific solutions like CPPIA or Neko. These tools are restricted to specific targets, lack sandboxing, and allow loaded modules to inspect or mutate host objects without boundaries. Haxiom provides a pure Haxe-in-Haxe scripting engine that matches standard Haxe syntax, allowing developers to write guest scripts naturally with near-zero mental overhead.
+* **100% Cross-Target Consistency**: Written entirely in pure Haxe without target-native dependencies, C bindings, or platform hacks. Haxiom executes identically across all Haxe targets—whether running in a Web Browser (JS/Wasm), a Mobile App (iOS/Android via HXCPP), or a Desktop Application (HashLink, C++, JVM).
+* **Portable Script & Bytecode Distribution**: Both raw Haxe scripts (`.hx`) and compiled binary bytecode payloads (`.hxbc`) are fully portable. You can compile scripts once using the CLI tool and distribute them across different host applications, operating systems, and target builds without re-compilation.
+* **Empowering Modding & Plugin Ecosystems**: Designed from the ground up to make building 3rd-party plugin hubs, user-generated content (UGC) systems, and modding frameworks simple, safe, and highly extensible.
+* **Speed, Flexibility & Uncompromising Security**: Engineered to combine maximum execution speed (via the Register Bytecode VM) with strict sandboxed security (instruction budgets, memory watchdogs, property walk filters, and un-spoofable `HostRef<T>` handles) to ensure complete isolation between host memory and guest scripts.
+
+### What Haxiom Is Not
+* **Not a 1-to-1 Compiler Replacement**: Haxiom does **not** aim to replicate the entire Haxe compiler or its compile-time metaprogramming engine. Due to the dynamic nature of a runtime interpreter/VM, compile-time features such as Haxe macros, custom monomorphized `@:generic` classes, and complex abstract operator overloads cannot be evaluated dynamically at runtime, and Haxiom does not attempt to do so. Instead, Haxiom focuses on execution speed, safety, and runtime predictability.
+
+---
+
 ## Table of Contents & Documentation Structure
 
 ### [Architecture & Execution Modes](01-Architecture-and-Execution-Modes)
