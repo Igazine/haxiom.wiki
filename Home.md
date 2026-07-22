@@ -143,4 +143,5 @@ Essential guidelines, safety patterns, error-handling callbacks, proxy wrapping,
 - 5. Explicitly Dispose Engines (`engine.dispose()`) to Prevent Memory & Fiber Leaks
 - 6. Use `#if !haxiom_script` Dummy Scopes for IDE Auto-Complete
 - 7. Treat Haxiom Scripts as Modular Extensions, Not Application Runtimes
+- 8. Thread Safety & Multi-Threaded Execution Guidelines
 

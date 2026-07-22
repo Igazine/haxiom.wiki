@@ -11,6 +11,7 @@ This page summarizes core best practices, architectural patterns, and security g
 - [5. Explicitly Dispose Engines (`engine.dispose()`) to Prevent Memory & Fiber Leaks](#5-explicitly-dispose-engines-enginedispose-to-prevent-memory--fiber-leaks)
 - [6. Use `#if !haxiom_script` Dummy Scopes for IDE Auto-Complete](#6-use-if-haxiom_script-dummy-scopes-for-ide-auto-complete)
 - [7. Treat Haxiom Scripts as Modular Extensions, Not Application Runtimes](#7-treat-haxiom-scripts-as-modular-extensions-not-application-runtimes)
+- [8. Thread Safety & Multi-Threaded Execution Guidelines](#8-thread-safety--multi-threaded-execution-guidelines)
 
 ---
 
@@ -129,3 +130,17 @@ Haxiom scripts (and compiled `.hxbc` bytecode payloads) should always be treated
 * **Respect Framework Lifecycles**: Application frameworks (such as OpenFL, Lime, or Feathers UI) feature their own specialized application bootstrapping processes. For example, an OpenFL application relies on a `project.xml` manifest, window setup, hardware initialization, and platform-specific event loops. While it is technically possible to register framework types inside Haxiom, guest scripts should **never** attempt to bootstrap the entire framework or manage core event loops directly. Looking at OpenFL's API, playing a sound, or creating a new window in an OpenFL app might look the same on all supported platforms, but it's only the surface - deep below the public-facing APIs there's always much more happening, that's directly tied to the actual platform the app is running on.
 * **Host-First Initialization**: Perform all environment setup, framework bootstrapping, and window creation on the Host side. Expose clean, high-level hooks, event callbacks, or plugin contracts to guest scripts.
 
+---
+
+---
+
+## 8. Thread Safety & Multi-Threaded Execution Guidelines
+
+When embedding Haxiom inside multi-threaded host applications (e.g., multi-core game engines, background worker threads, or server clusters), it is important to understand Haxiom's concurrency model.
+
+### Key Concurrency Principles:
+
+* **Target Thread Environment Inheritance**: Haxiom by nature inherits the threading model of the target platform and host application. It is the host developer's responsibility to ensure that any host-exposed callbacks or FFI methods invoked by guest scripts are thread-safe.
+* **Zero Engine-Internal Synchronization**: The Haxiom engine is **lock-free and un-synchronized by default**. It does not spawn background OS threads on its own, nor does it use internal synchronization primitives (`Mutex`, `Condition`, `Semaphore`, `Lock`). Concurrent access to a *single* Haxiom engine instance across multiple host worker threads requires host-side synchronization locks to avoid race conditions.
+* **Isolated Instance Architecture (Shared-Nothing Parallelism)**: Each `Haxiom` instance maintains its own completely isolated execution environment (VM stack, heap allocations, fiber scheduler, and scope tables). Guest scripts inside an instance run entirely separately in their own virtual space.
+* **Recommended Parallel Pattern**: Instantiating separate `Haxiom` engine instances on dedicated host worker threads is **100% thread-safe and highly encouraged**. Running one Haxiom engine per worker thread provides zero-lock concurrency and yields substantial performance gains for parallel entity processing, background simulation steps, or multi-tenant server tasks.
