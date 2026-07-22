@@ -39,17 +39,28 @@ While Haxiom features its own internal macro expansion system for evaluating whi
 
 ## 3. Bytecode Compilation Command Line Interface (CLI)
 
-Haxiom provides a built-in command line interface to compile Haxe guest scripts into bytecode `.hxbc` files.
+Haxiom provides a built-in command line interface to compile, compress, and inspect Haxe guest scripts into bytecode `.hxbc` files.
 
-### Usage
+### Usage Syntax
+
+#### Bytecode Compilation (`bc`)
 ```bash
-haxelib run haxiom bc {input_file} {key}
+haxelib run haxiom bc {input_file} [key] [-c|--compress]
 ```
 
 * **`{input_file}`**: The full or relative path to the main Haxiom script (`.hx` file).
-* **`{key}`**: An optional encryption key used to encrypt the resulting bytecode.
+* **`[key]`**: An optional encryption key used to encrypt the resulting bytecode.
   > [!WARNING]
   > The encryption key is used for basic source protection/obfuscation and is **not cryptographically secure**.
+* **`-c` / `--compress`**: Enables **LZ4 payload compression**, compressing the bytecode payload by up to 60–80% for minimal network and storage footprints.
+
+#### Bytecode Inspection (`inspect`)
+```bash
+haxelib run haxiom inspect {hxbc_file} [key] [--json]
+```
+
+* **`--json`**: Formats the inspection output as a structured JSON object, ideal for automated scripts, IDE integrations, and build pipelines.
+* **`HAXIOM_INSPECT_JSON` Environment Variable**: Setting `HAXIOM_INSPECT_JSON=1` or `HAXIOM_INSPECT_JSON=true` in your shell environment automatically forces JSON output mode without needing the `--json` flag on every call.
 
 ### Output & Extension Flexibility
 By default, the CLI tool outputs files with the `.hxbc` extension (written to the same directory as the input file with the same base name).
