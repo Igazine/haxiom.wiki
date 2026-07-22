@@ -43,8 +43,8 @@ In-depth guide to `haxiom.HostRef<T>` opaque black-box handles and the 5 archite
 - 1. Opaque Host Handles via `haxiom.HostRef<T>`
 - 2. Handing Over Custom & Complex Types to Guest Scripts
 
-### [Language Syntax & Operators Support Matrix](05-Language-Syntax-and-Operators)
-Complete reference matrix for Haxe constants, literals, operators, precedence, string interpolation, comprehensions, rest arguments (`...args`), finals, and semicolon rules.
+### [Language Syntax, Operators & Directives](05-Language-Syntax-and-Operators)
+Complete reference matrix for Haxe constants, literals, operators, precedence, string interpolation, comprehensions, rest arguments (`...args`), finals, semicolon rules, preprocessor conditionals (`#if`), keywords (`inline`/`extern`), and built-in metadata.
 
 **Topics Covered**:
 - 1. Haxe Constants & Literals Support Matrix
@@ -54,6 +54,9 @@ Complete reference matrix for Haxe constants, literals, operators, precedence, s
 - 5. Finals & Constants
 - 6. Semicolon Enforcement Rules
 - 7. Comment Blocks & Syntax
+- 8. Preprocessor & Compiler Conditionals
+- 9. Keyword Restrictions: `inline` vs. `extern`
+- 10. Supported Built-In Metadata Tags
 
 ### [Object-Oriented Programming (OOP)](06-Object-Oriented-Programming)
 OOP features in Haxiom: method overrides (`override`), abstract classes and methods, function binding (`.bind()`), and native integration rules.
@@ -103,14 +106,11 @@ Sub-second live hot-reloading architecture, `haxiom.dispose()` lifecycle, cache 
 **Topics Covered**:
 - 1. Hot-Reloading & Live Script Development
 
-### [Tooling, Compiler Directives & Metadata](12-Tooling-Compiler-Directives-and-Metadata)
-Bytecode compilation CLI (`haxiom-cli`), preprocessor conditionals (`#if`), keyword restrictions (`inline`/`extern`), metadata tags (`@:keep`), and macro limitations.
+### [Tooling & Bytecode CLI](12-Tooling-and-CLI)
+Bytecode compilation & inspection CLI (`haxelib run haxiom bc/inspect`), metadata limitations, and macro limitations.
 
 **Topics Covered**:
 - 1. Metadata Limitation in Guest Scripts
 - 2. Haxe Macros Limitation in Guest Scripts
-- 3. Bytecode Compilation Command Line Interface (CLI)
-- 4. Preprocessor & Compiler Conditionals
-- 5. Keyword Restrictions: `inline` vs. `extern`
-- 6. Supported Built-In Metadata Tags
+- 3. Bytecode Compilation & Inspection Command Line Interface (CLI)
 

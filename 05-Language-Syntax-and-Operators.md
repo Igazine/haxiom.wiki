@@ -1,6 +1,6 @@
-# Language Syntax & Operators Support Matrix
+# Language Syntax, Operators & Directives
 
-Complete reference matrix for Haxe constants, literals, operators, precedence, string interpolation, comprehensions, rest arguments (`...args`), finals, and semicolon rules.
+Complete reference matrix for Haxe constants, literals, operators, precedence, string interpolation, comprehensions, rest arguments (`...args`), finals, semicolon rules, preprocessor conditionals (`#if`), keywords (`inline`/`extern`), and built-in metadata.
 
 ## Table of Contents
 
@@ -11,6 +11,9 @@ Complete reference matrix for Haxe constants, literals, operators, precedence, s
 - [5. Finals & Constants](#5-finals-constants)
 - [6. Semicolon Enforcement Rules](#6-semicolon-enforcement-rules)
 - [7. Comment Blocks & Syntax](#7-comment-blocks-syntax)
+- [8. Preprocessor & Compiler Conditionals](#8-preprocessor-compiler-conditionals)
+- [9. Keyword Restrictions: `inline` vs. `extern`](#9-keyword-restrictions-inline-vs-extern)
+- [10. Supported Built-In Metadata Tags](#10-supported-built-in-metadata-tags)
 
 ---
 
@@ -251,5 +254,79 @@ Block comments begin with `/*` and end with `*/`. They can span across multiple 
    /* with nested elements */
    and text continues here */
 ```
+
+---
+
+---
+
+## 8. Preprocessor & Compiler Conditionals
+
+### Strict Sandbox Restriction
+To prevent target-specific dependencies from leaking into guest scripts (which would break their cross-target compatibility), guest scripts are restricted to using only `"haxiom_script"` and `"haxiom.script"` compiler conditionals (along with logical operations like `!`, `&&`, and `||`). 
+
+Any attempt to use target-specific or custom compiler conditionals (such as `#if openfl`, `#if debug`, or `#if js`) inside a guest script will trigger a compile-time `CompileException` with the exact line and column location of the offending directive.
+
+### Valid Conditions
+* **`#if haxiom_script`**: Evaluates to `true` (standard flag indicating Haxiom execution context).
+* **`#if haxiom.script`**: Evaluates to `true` (provided for backward compatibility).
+* **`#if !haxiom_script`**: Evaluates to `false` (commonly used to hide dummy classes/mocks from the Haxiom interpreter that are only needed for the IDE/Language Server).
+
+#### Example:
+```haxe
+#if !haxiom_script
+// Expose mock context to local Haxe Language Server
+class ScriptContext {
+    public static var container:Dynamic;
+}
+#end
+
+class Demo {
+    static public function main() {
+        #if haxiom_script
+        trace("Executing inside Haxiom!");
+        #else
+        trace("Executing natively!");
+        #end
+    }
+}
+```
+
+---
+
+---
+
+## 9. Keyword Restrictions: `inline` vs. `extern`
+
+Haxiom enforces specific rules for the Haxe keywords `inline` and `extern` to maintain sandboxing safety and copy-paste code compatibility:
+
+### The `inline` Keyword (Parsed but Ignored)
+In standard Haxe, `inline` is a compiler optimization modifier. 
+* **Haxiom Support**: The `inline` modifier on functions, constructors, and variables is **syntactically parsed but ignored runtime-wise**. The methods and variables are parsed and compiled as standard non-inlined entities.
+* **Why**: Dynamic call-site code substitution in a VM/Interpreter provides minimal benefits while adding massive load-time compilation complexity.
+* **Benefit**: Ignoring `inline` at runtime allows developers to seamlessly copy-paste helper libraries and utility classes from standard Haxe codebases (which heavily utilize `inline`) without triggering syntax or compilation errors.
+
+### The `extern` Keyword (Forbidden)
+The `extern` keyword is used in standard Haxe to define bindings to external platform-native APIs (e.g. JS libraries, C++ binaries).
+* **Haxiom Support**: The `extern` keyword is **strictly forbidden** inside Haxiom guest scripts.
+* **Why**: Sandboxed guest scripts must remain completely platform-independent and isolated. Exposing target-specific platforms/libraries directly via `extern` violates sandbox safety rules and breaks cross-target compatibility.
+* **Compile-Time Error**: Any top-level class, class member, or expression utilizing `extern` will fail compilation immediately with a `CompileException`:
+  `"Haxe externs are not supported in Haxiom guest scripts to ensure cross-target compatibility."`
+
+---
+
+---
+
+## 10. Supported Built-In Metadata Tags
+
+Haxiom implements native support (both compile-time and runtime) for a specific set of Haxe's built-in metadata tags:
+
+### 1. Private Access Controls
+* **`@:access(Target)`**: Forces private access to a class, package, or class member `Target` (e.g., `@:access(Account)` or `@:access(Account.internalAccess)`) for the annotated class or method.
+* **`@:allow(Target)`**: Allows a class, package, or class member `Target` to access the private members of the annotated class.
+* **`@:noPrivateAccess`**: Disables all private visibility checks for the annotated class or method, permitting access to any private field/method.
+
+### 2. Dead Code Elimination (DCE) Preservation
+* **`@:keep`**: Marks a class, method, or class field to be preserved from guest-script Dead Code Elimination (DCE). Even if there are zero references in the script, the annotated entity is kept in the output.
+* **`@:keepSub`**: Extends `@:keep` behavior transitively to the annotated class and all of its subclasses. Any subclass extending a class marked with `@:keepSub` will automatically be preserved from DCE.
 
 ---
