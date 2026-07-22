@@ -22,6 +22,22 @@ Haxiom was created to fill a long-standing gap in the Haxe ecosystem: **a native
 
 ---
 
+## HXBC Bytecode & Security Architecture
+
+Haxiom incorporates a **defense-in-depth security model** for both script evaluation and binary bytecode (`.hxbc`) execution. 
+
+While no dynamic scripting runtime or VM can claim absolute invulnerability—especially given the evolving nature of host target runtimes (JavaScript, HashLink, C++, JVM)—Haxiom implements a comprehensive suite of safeguards designed to isolate guest script execution and protect host applications from unauthorized access or hostile payloads.
+
+### Safety Measures & Defense Mechanisms
+
+* **Static Bytecode Verification (`BytecodeVerifier`)**: Before any `.hxbc` bytecode payload is passed to the execution engine, it undergoes a mandatory static verification pass. The verifier validates opcode range boundaries (`0..75`), ensures instruction operands match expected lengths, checks constant pool indices, bounds-checks local slot access, and verifies jump targets.
+* **Header, Checksum & Payload Validation**: Bytecode payloads are prefixed with a magic signature (`HXBC`), version checks, and payload CRC32 checksums. Optional payload encryption prevents casual payload tampering.
+* **High-Level VM Execution**: HXBC bytecode contains **no raw memory pointers, raw memory offsets, or direct native code execution**. Opcodes execute as managed operations inside a high-level Haxe interpreter loop. Unrecognized or malformed instructions hit a safe default handler (`throw 'Unsupported opcode $op'`) that halts script execution without crashing the host process.
+* **Host Sandboxing & Import Whitelisting (`importWhitelist`)**: Scripts cannot access un-whitelisted host classes or native APIs (e.g. system file IO, process spawning). Reflection proxies (`getSafeTypeProxy()`, `getSafeReflectProxy()`) block dynamic instantiation or private field tampering of non-whitelisted host objects.
+* **Resource Watchdogs & Safeguards**: To prevent Denial-of-Service (DoS) attacks via infinite loops or excessive memory allocation, Haxiom includes an instruction budget watchdog (`maxInstructions`), cooperative fiber yield limits (`VMFiber`), and a Heap Memory Watchdog (`memoryLimit`).
+
+---
+
 ## Table of Contents & Documentation Structure
 
 ### [Architecture & Execution Modes](01-Architecture-and-Execution-Modes)
