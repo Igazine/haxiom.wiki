@@ -6,7 +6,7 @@ Bytecode compilation & inspection CLI (`haxelib run haxiom bc/inspect`), metadat
 
 - [1. Metadata Limitation in Guest Scripts](#1-metadata-limitation-in-guest-scripts)
 - [2. Haxe Macros Limitation in Guest Scripts](#2-haxe-macros-limitation-in-guest-scripts)
-- [3. Bytecode Compilation & Inspection Command Line Interface (CLI)](#3-bytecode-compilation-inspection-command-line-interface-cli)
+- [3. Bytecode Compilation & Inspection Command Line Interface (CLI)](#3-bytecode-compilation--inspection-command-line-interface-cli)
 
 ---
 

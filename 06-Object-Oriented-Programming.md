@@ -4,7 +4,7 @@ OOP features in Haxiom: method overrides (`override`), abstract classes and meth
 
 ## Table of Contents
 
-- [1. Native Integration Rules & Framework Limitations](#1-native-integration-rules-framework-limitations)
+- [1. Native Integration Rules & Framework Limitations](#1-native-integration-rules--framework-limitations)
 - [2. Method Overrides (`override` keyword)](#2-method-overrides-override-keyword)
 - [3. Abstract Classes and Methods](#3-abstract-classes-and-methods)
 - [4. Function Binding (`.bind()`)](#4-function-binding-bind)

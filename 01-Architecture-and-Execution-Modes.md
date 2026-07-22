@@ -4,8 +4,8 @@ Comprehensive guide to Haxiom's dual-engine architecture (AST Interpreter vs. HX
 
 ## Table of Contents
 
-- [1. Memory Allocation Watchdog & Limits](#1-memory-allocation-watchdog-limits)
-- [2. LZ4 Bytecode Compression & HXBC Inspector CLI](#2-lz4-bytecode-compression-hxbc-inspector-cli)
+- [1. Memory Allocation Watchdog & Limits](#1-memory-allocation-watchdog--limits)
+- [2. LZ4 Bytecode Compression & HXBC Inspector CLI](#2-lz4-bytecode-compression--hxbc-inspector-cli)
 
 ---
 

@@ -4,7 +4,7 @@ Host callbacks for runtime errors (`onRuntimeError`), namespace halting, manual 
 
 ## Table of Contents
 
-- [1. Callbacks-Based Error Handling & Namespace Halting](#1-callbacks-based-error-handling-namespace-halting)
+- [1. Callbacks-Based Error Handling & Namespace Halting](#1-callbacks-based-error-handling--namespace-halting)
 - [2. Manual `throw` Execution in Guest Scripts](#2-manual-throw-execution-in-guest-scripts)
 
 ---

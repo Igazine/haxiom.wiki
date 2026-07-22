@@ -5,11 +5,11 @@ Complete security reference for sandboxing host objects, property walk protectio
 ## Table of Contents
 
 - [1. Sandboxing Host Objects (The Proxy/Wrapper Pattern)](#1-sandboxing-host-objects-the-proxywrapper-pattern)
-- [2. Deterministic Loop & Instruction Safeguard](#2-deterministic-loop-instruction-safeguard)
-- [3. Meta-Scripting & Sandboxing Risks](#3-meta-scripting-sandboxing-risks)
+- [2. Deterministic Loop & Instruction Safeguard](#2-deterministic-loop--instruction-safeguard)
+- [3. Meta-Scripting & Sandboxing Risks](#3-meta-scripting--sandboxing-risks)
 - [4. Secure Host Globals (Final-by-Default `setGlobal`)](#4-secure-host-globals-final-by-default-setglobal)
 - [5. Sandboxing Architecture: Whitelist Guards vs. Proxy Patterns](#5-sandboxing-architecture-whitelist-guards-vs-proxy-patterns)
-- [6. Host Security & Property Walk Protection (`setFieldAccessFilter`)](#6-host-security-property-walk-protection-setfieldaccessfilter)
+- [6. Host Security & Property Walk Protection (`setFieldAccessFilter`)](#6-host-security--property-walk-protection-setfieldaccessfilter)
 
 ---
 

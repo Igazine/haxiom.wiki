@@ -4,7 +4,7 @@ Non-blocking asynchronous script execution using user-land cooperative fibers (`
 
 ## Table of Contents
 
-- [1. Asynchronous Scripting (Fibers) & Implicit Async Detection](#1-asynchronous-scripting-fibers-implicit-async-detection)
+- [1. Asynchronous Scripting (Fibers) & Implicit Async Detection](#1-asynchronous-scripting-fibers--implicit-async-detection)
 
 ---
 

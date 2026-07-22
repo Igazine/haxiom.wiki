@@ -5,7 +5,7 @@ In-depth guide to `haxiom.HostRef<T>` opaque black-box handles and the 5 archite
 ## Table of Contents
 
 - [1. Opaque Host Handles via `haxiom.HostRef<T>`](#1-opaque-host-handles-via-haxiomhostreft)
-- [2. Handing Over Custom & Complex Types to Guest Scripts](#2-handing-over-custom-complex-types-to-guest-scripts)
+- [2. Handing Over Custom & Complex Types to Guest Scripts](#2-handing-over-custom--complex-types-to-guest-scripts)
 
 ---
 

@@ -4,7 +4,7 @@ Sub-second live hot-reloading architecture, `haxiom.dispose()` lifecycle, cache 
 
 ## Table of Contents
 
-- [1. Hot-Reloading & Live Script Development](#1-hot-reloading-live-script-development)
+- [1. Hot-Reloading & Live Script Development](#1-hot-reloading--live-script-development)
 
 ---
 

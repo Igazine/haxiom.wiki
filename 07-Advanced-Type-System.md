@@ -4,12 +4,12 @@ Scope-aware namespacing, wildcard imports (`import package.*;`), `enum abstract`
 
 ## Table of Contents
 
-- [1. Host-Driven Dynamic Namespacing & Scope-Aware Shadowing](#1-host-driven-dynamic-namespacing-scope-aware-shadowing)
+- [1. Host-Driven Dynamic Namespacing & Scope-Aware Shadowing](#1-host-driven-dynamic-namespacing--scope-aware-shadowing)
 - [2. Wildcard Package Imports (`import package.*;`)](#2-wildcard-package-imports-import-package)
-- [3. `enum abstract` Definitions & Value Synthesis](#3-enum-abstract-definitions-value-synthesis)
+- [3. `enum abstract` Definitions & Value Synthesis](#3-enum-abstract-definitions--value-synthesis)
 - [4. Anonymous Structure Extensions (`> ParentTypedef`)](#4-anonymous-structure-extensions-parenttypedef)
 - [5. Generic Type Parameter Constraints (`T:Constraint`)](#5-generic-type-parameter-constraints-tconstraint)
-- [6. Abstract Types, Generic Types, & Compile-Time Metaprogramming Limitations](#6-abstract-types-generic-types-compile-time-metaprogramming-limitations)
+- [6. Abstract Types, Generic Types, & Compile-Time Metaprogramming Limitations](#6-abstract-types-generic-types--compile-time-metaprogramming-limitations)
 
 ---
 
