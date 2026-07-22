@@ -238,11 +238,11 @@ Haxiom enforces specific restrictions regarding Haxe's standard reflection (`Ref
 | **`Reflect.field` / `setField`** | ❌ Not Supported / Restricted | Does not resolve dynamic guest script fields; blocked by security sandboxing. | Use direct field access (`obj.fieldName`) or anonymous structure indexing. |
 | **`Reflect.callMethod`** | ❌ Not Supported | Cannot dynamically reflect onto native host methods or guest closures. | Call methods directly (`obj.methodName(...)`) or use `Function.bind()`. |
 | **`Reflect.fields` / `hasField`** | ❌ Not Supported | Static class methods are erased on compiled host targets (CPP, HL). | Use structural `typedef` definitions or host-exposed helper methods. |
-| **`Type.getClass` / `getClassName`** | ❌ Not Supported | Returns the internal `HaxiomInstance` host class rather than the script class. | Use `is` operator (`if (obj is MyClass)`) or `Std.isOfType()`. |
+| **`Type.getClass` / `getClassName`** | ❌ Not Supported | Returns the internal `HaxiomInstance` host class rather than the script class. | Use `Std.isOfType(obj, MyClass)`. |
 | **`Type.createInstance`** | ❌ Not Supported | Native `Type.createInstance` cannot instantiate virtual guest script classes. | Use standard constructor syntax (`new MyClass(args)`). |
 | **`Type.getEnumConstructs`** | ❌ Not Supported | Does not resolve guest enum constructors. | Refer to enum constructors directly by name. |
-| **`Std.isOfType(obj, Cls)`** | ✅ **Fully Supported** | **Haxiom overrides `Std.isOfType`** inside guest scripts to properly resolve virtual script inheritance! | Use `Std.isOfType(obj, MyClass)` or `(obj is MyClass)` for all type checking. |
+| **`Std.isOfType(obj, Cls)`** | ✅ **Fully Supported** | **Haxiom overrides `Std.isOfType`** inside guest scripts to properly resolve virtual script inheritance! | Use `Std.isOfType(obj, MyClass)` for all type checking. |
 
 ### Recommended Alternatives
-* **Type Verification**: Always use `(obj is MyClass)` or `Std.isOfType(obj, MyClass)`. Haxiom's emulated `Std` library safely resolves both native host types and virtual guest classes.
+* **Type Verification**: Always use `Std.isOfType(obj, MyClass)`. Haxiom's emulated `Std` library safely resolves both native host types and virtual guest classes.
 * **Dynamic Instantiation**: Use standard Haxe `new` expressions (`new MyClass()`), or use `haxiom.construct("ClassName")` from the Host side.
