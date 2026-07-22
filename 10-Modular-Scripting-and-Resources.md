@@ -229,11 +229,22 @@ std.customHelper = function(x:Int) {
 
 Haxiom supports embedding static binary files (images, audio, configuration files, text assets) directly into compiled script bytecode using `@:haxiom.resource('./relative/path.ext')`.
 
+> [!IMPORTANT]
+> **Compile-Time CLI Feature Only**: `@:haxiom.resource` is **strictly a compile-time feature handled exclusively by the CLI Bytecode Compiler (`haxelib run haxiom bc`)**. 
+> During Ahead-of-Time (AOT) bytecode compilation, the CLI tool reads the referenced file from disk and packs its binary bytes directly into the compiled bytecode payload (`.hxbc` / byte buffer).
+
+### What Happens in Runtime-Parsed Scripts (`haxiom.interpret()`)?
+If a script containing `@:haxiom.resource` is evaluated dynamically at runtime via `haxiom.interpret()` or direct AST mode **without prior AOT compilation via the CLI**:
+- **Zero Host Filesystem Access**: To preserve strict host sandboxing and security, Haxiom's runtime interpreter/VM does **not** read files from the host's physical disk at runtime.
+- **Resource Evaluates to `null`**: The `@:haxiom.resource` annotation is skipped/ignored at runtime by the interpreter. The resource variable will evaluate to **`null`** (or throw an uninitialized variable error if accessed directly), **unless** the host application explicitly provided the resource data programmatically beforehand using `haxiom.addResource()` or `haxiom.setResourceProvider()`.
+
+---
+
 ### Syntax Guidelines
 - Must be attached to class/abstract field declarations (`var picture:Bytes;` or `var configText:String;`).
 - Must use standard `var fieldName:Type;` syntax (`final` is **not** used because uninitialized `final` fields trigger syntax/LSP errors in Haxe IDEs).
 - Explicit initializers (`var pic:Bytes = Bytes.alloc(10);`) are prohibited and trigger a **Compile Error** at build time.
-- Resource files missing from disk relative to the compiling script file trigger a **Compile Error** at build time.
+- Resource files missing from disk relative to the compiling script file trigger a **Compile Error** during CLI AOT compilation.
 
 #### Guest Script Example:
 ```haxe
