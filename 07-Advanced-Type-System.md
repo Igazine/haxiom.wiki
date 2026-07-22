@@ -74,7 +74,7 @@ class Main {
 
 ### Resolution Order & Sandboxing
 When a wildcard import (such as `import package.path.*;`) is executed:
-1. **FFI Exposed Abstracts**: Scans `haxiom.FFI.exposedAbstracts` for registered abstracts matching the package prefix.
+1. **FFI Exposed Abstracts**: Scans instance-bound exposed abstracts for registered abstracts matching the package prefix.
 2. **Host Whitelisted Classes/Enums**: Scans `haxiom.importWhitelist` (if configured by the Host) for allowed native classes or enums starting with the package prefix.
 3. **Auto-Whitelisted Types**: Scans macro-generated whitelisted types (`autoWhitelistedTypes`).
 4. **Standard Haxe Libraries**: Scans core standard library packages (such as `haxe.ds.*`, `haxe.io.*`).
@@ -189,7 +189,7 @@ Because Haxiom parses, compiles, and evaluates Haxe script code **dynamically at
 | **`enum abstract`** | ✅ Fully Supported | Auto-synthesis of integer counters & string names, full `switch` case matching. |
 | **Implicit Casts (`from`/`to`)** | ✅ Fully Supported | Automatic conversion between abstract wrappers and underlying types during assignments and function calls. |
 | **Generic Type Annotations** | ✅ Fully Supported | Type annotations like `Array<String>`, `Map<K, V>`, and `HostRef<T>` are validated in Static Type Checking mode. |
-| **Host-Exposed Abstracts & Generics** | ✅ Fully Supported | Core Haxe abstracts (`Null<T>`, `Int`, `Float`) and host-exposed generic structures exposed via FFI. |
+| **Host-Exposed Abstracts & Generics** | ✅ Fully Supported | Core Haxe abstracts (`Null<T>`, `Int`, `Float`) and host-exposed generic structures exposed via engine instance methods. |
 
 ---
 
@@ -214,7 +214,7 @@ Due to Haxiom operating at runtime without the full Haxe compiler macro/monomorp
 ### 3. Recommended Design Patterns
 
 - **Use `typedef` for Data Contracts**: Instead of wrapping script data in complex abstract types, use structural `typedef` definitions (`typedef Point = {x:Float, y:Float}`) which are lightweight and fully type-checked.
-- **Expose Host Abstracts via FFI**: If your application relies on complex abstract types with custom operator logic, define and expose them from the host application using `FFI.registerClass` or `@:haxiom.expose`.
+- **Expose Host Abstracts via FFI**: If your application relies on complex abstract types with custom operator logic, define and expose them from the host application using `engine.registerClass` or `@:haxiom.expose`.
 - **Use `HostRef<T>` for Opaque Host Handles**: For host-side generic or abstract references that scripts should not inspect, wrap them in `haxiom.HostRef<T>`.
 
 ---

@@ -41,15 +41,15 @@ In Haxe, `static inline` variables (such as event constants `MouseEvent.CLICK` o
 If a script refers to `MouseEvent.CLICK`, a standard runtime FFI lookup using `Reflect.field` will return `null` because the field has been erased from the host's compiled class.
 
 #### The Solution: Compile-Time Class Registration Macros
-Haxiom resolves this cleanly by implementing `FFI.registerClass` as a Haxe **compile-time macro**. 
+Haxiom resolves this cleanly by implementing `haxiom.registerClass` as an instance-bound Haxe **compile-time macro**. 
 
-When the host compiler processes `FFI.registerClass(haxiom, "openfl.events.MouseEvent", openfl.events.MouseEvent)`, the macro:
+When the host compiler processes `haxiom.registerClass("openfl.events.MouseEvent", openfl.events.MouseEvent)`, the macro:
 1. Resolves the type path at compile time.
 2. Extracts all public static fields, detecting their raw values (even if inlined).
-3. Generates a map of these fields and registers them dynamically onto the Haxiom VM/Interpreter class representation.
+3. Generates a map of these fields and registers them dynamically onto that specific Haxiom instance.
 4. Allows guest scripts to use `MouseEvent.CLICK` natively and dynamically at runtime.
 
-No special conditional compilation (`#if !macro`) is required for integration code using `FFI.registerClass`.
+No special conditional compilation (`#if !macro`) is required for integration code using `registerClass`.
 
 ---
 

@@ -115,7 +115,7 @@ trace("Coordinates: ", x, y); // Logs: Coordinates: 10, 20
 ### The Mechanism
 Haxiom supports reusing a single `Haxiom` instance sequentially to interpret/execute multiple scripts. 
 * **State Retention**: The internal `interp.globals` map is preserved across sequential calls to `interpret()` or `execute()`.
-* **Declared Types/Variables Persistence**: Any class definition, variable, or FFI registration (`FFI.registerClass`) declared in script A is preserved and accessible to script B run on the exact same `Haxiom` instance.
+* **Declared Types/Variables Persistence**: Any class definition, variable, or FFI registration (`engine.registerClass`) declared in script A is preserved and accessible to script B run on the exact same `Haxiom` instance.
 * **GC Efficiency**: Reusing a single instance avoids allocating fresh scopes, class lists, and parser states, while utilizing the compiled AST caches.
 
 ### Best Practices

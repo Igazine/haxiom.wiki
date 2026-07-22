@@ -115,7 +115,7 @@ Meta-scripting refers to initializing a Haxiom engine *inside* a running Haxiom 
 ### How it is Controlled
 By default, the engine blocks guest scripts from accessing `haxiom.Haxiom`. Meta-scripting is not denied programmatically, but is **only possible** if the host explicitly exposes the class via FFI:
 ```haxe
-FFI.registerClass(engine, "haxiom.Haxiom", haxiom.Haxiom);
+engine.registerClass("haxiom.Haxiom", haxiom.Haxiom);
 ```
 
 If meta-scripting is explicitly exposed, implementing external safeguards (such as limiting nesting depth, enforcing strict instruction limits, and copying whitelists to nested instances) is highly recommended. Enforcing these external sandbox boundaries is outside of Haxiom's core scope.

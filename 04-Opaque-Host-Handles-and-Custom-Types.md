@@ -98,7 +98,7 @@ When building host-script architectures, host applications frequently need to ha
 
 | Pattern | How Script Accesses It | Host Security Level | IDE / LSP Type Support |
 | :--- | :--- | :---: | :---: |
-| **1. FFI Class (`registerClass`)** | Fields, methods, & `new` constructor | Standard (`fieldAccessFilter` / `importWhitelist`) | ✅ Full |
+| **1. Native Class (`registerClass`)** | Fields, methods, & `new` constructor | Standard (`fieldAccessFilter` / `importWhitelist`) | ✅ Full |
 | **2. Auto-Exposed (`@:haxiom.expose`)** | Fields, methods, & `new` constructor | Standard (`fieldAccessFilter` / `importWhitelist`) | ✅ Full |
 | **3. Struct Payloads (`{ ... }`)** | Reads/writes fields directly | Data-only | ✅ Full |
 | **4. Opaque Handles (`HostRef<T>`)** | Indivisible black-box handle token | **100% Airtight Security** | ✅ Full (`import haxiom.HostRef`) |
@@ -106,13 +106,13 @@ When building host-script architectures, host applications frequently need to ha
 
 ---
 
-### Pattern 1: FFI Native Class Registration (`FFI.registerClass`)
+### Pattern 1: Native Class Registration (`haxiom.registerClass`)
 
 Use when guest scripts need to directly call methods, access fields, or instantiate a host class using `new`:
 
 ```haxe
 // 1. Host registers the native class
-FFI.registerClass(haxiom, "openfl.display.Sprite", openfl.display.Sprite);
+haxiom.registerClass("openfl.display.Sprite", openfl.display.Sprite);
 
 // 2. Host passes a custom instance to script globals
 var playerSprite = new openfl.display.Sprite();
@@ -126,7 +126,7 @@ haxiom.setGlobal("player", playerSprite);
 
 ### Pattern 2: Macro Auto-Exposed Classes (`@:haxiom.expose`)
 
-Use for application classes when you want automatic exposure without writing manual `FFI.registerClass` calls for every single class:
+Use for application classes when you want automatic exposure without writing manual `registerClass` calls for every single class:
 
 ```haxe
 @:keep
@@ -146,7 +146,7 @@ class PlayerData {
 }
 ```
 
-- **Runtime Execution**: The build-time macro collects `@:haxiom.expose` classes into a manifest (`haxiom_exposed_classes`). Calling `FFI.registerExposedClasses(haxiom)` registers all exposed classes, methods, and constructors in one call.
+- **Runtime Execution**: The build-time macro collects `@:haxiom.expose` classes into a manifest (`haxiom_exposed_classes`). Calling `haxiom.registerExposedClasses()` registers all exposed classes, methods, and constructors in one call.
 
 ---
 
@@ -189,7 +189,7 @@ realSprite.x = 100;
 
 ---
 
-### Pattern 5: Native Enums (`FFI.registerEnum`)
+### Pattern 5: Native Enums (`haxiom.registerEnum`)
 
 Use for passing host Enums and Enum values to guest scripts:
 
@@ -201,7 +201,7 @@ enum GameState {
 }
 
 // 1. Register enum
-FFI.registerEnum(haxiom, "game.GameState", GameState);
+haxiom.registerEnum("game.GameState", GameState);
 
 // 2. Pass enum value to script
 haxiom.setGlobal("currentState", GameState.Playing(100));
