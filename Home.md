@@ -12,8 +12,9 @@ Designed for game engines, desktop/mobile applications, UI systems, and plugin/m
 Comprehensive guide to Haxiom's dual-engine architecture (AST Interpreter vs. HXBC Bytecode VM), execution pipeline, memory limits, and bytecode compression.
 
 **Topics Covered**:
-- 1. Memory Allocation Watchdog & Limits
-- 2. LZ4 Bytecode Compression & HXBC Inspector CLI
+- 1. Dual-Engine Architecture: AST Interpreter vs. Register Bytecode VM
+- 2. Memory Allocation Watchdog & Limits
+- 3. LZ4 Bytecode Compression & HXBC Inspector CLI
 
 ### [Getting Started & IDE Integration](02-Getting-Started-and-IDE-Setup)
 Setup instructions, IDE-friendly host interop (`#if !haxiom_script`), entry points (`main()`), static scoping, instance reusability, and calling script methods from host code.

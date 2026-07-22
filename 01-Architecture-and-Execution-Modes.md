@@ -4,12 +4,81 @@ Comprehensive guide to Haxiom's dual-engine architecture (AST Interpreter vs. HX
 
 ## Table of Contents
 
-- [1. Memory Allocation Watchdog & Limits](#1-memory-allocation-watchdog--limits)
-- [2. LZ4 Bytecode Compression & HXBC Inspector CLI](#2-lz4-bytecode-compression--hxbc-inspector-cli)
+- [1. Dual-Engine Architecture: AST Interpreter vs. Register Bytecode VM](#1-dual-engine-architecture-ast-interpreter-vs-register-bytecode-vm)
+- [2. Memory Allocation Watchdog & Limits](#2-memory-allocation-watchdog--limits)
+- [3. LZ4 Bytecode Compression & HXBC Inspector CLI](#3-lz4-bytecode-compression--hxbc-inspector-cli)
 
 ---
 
-## 1. Memory Allocation Watchdog & Limits
+## 1. Dual-Engine Architecture: AST Interpreter vs. Register Bytecode VM
+
+Haxiom features a flexible **dual-engine execution model**, allowing host applications to execute Haxe script code via either direct **AST Interpretation** or a high-performance **Register Bytecode Virtual Machine (VM)**.
+
+```
+                   +------------------------+
+                   |  Haxe Source Code      |
+                   +-----------+------------+
+                               |
+                               v
+                   +------------------------+
+                   |  Lexer & Parser        |
+                   +-----------+------------+
+                               |
+                               v
+                   +------------------------+
+                   |  Haxiom AST Tree       |
+                   +-----+------------+-----+
+                         |            |
+         (useVM = false) |            | (useVM = true)
+                         v            v
+           +---------------+        +----------------------+
+           | AST           |        | Bytecode Compiler    |
+           | Interpreter   |        +----------+-----------+
+           +---------------+                   |
+                                               v
+                                    +----------------------+
+                                    | HXBC Register VM     |
+                                    +----------------------+
+```
+
+---
+
+### Execution Modes Overview
+
+#### Mode 1: Direct AST Interpreter (`useVM = false`)
+In AST mode, Haxiom tokenizes and parses Haxe source code into an Abstract Syntax Tree (AST) using `Lexer.hx` and `Parser.hx`, then evaluates expression nodes directly using recursive tree-walking via `Interp.hx`.
+
+* **Instant Start Time**: Zero bytecode compilation step required prior to execution.
+* **Ideal Use Cases**: Rapid prototyping, quick single-expression evaluations, live interactive REPLs, and instant hot-reload verification.
+* **Config**: `engine.useVM = false;`
+
+#### Mode 2: Register Bytecode Virtual Machine (`useVM = true`)
+In VM mode, Haxiom compiles the AST into compact register-based bytecode instructions (`HXBC` format) using `BytecodeCompiler.hx`. The compiled bytecode is then executed in a tight register loop inside `VM.hx`.
+
+* **Maximum Execution Performance**: Achieves up to **1,200x speedups** over direct AST tree-walking.
+* **Dead Code Elimination (DCE)**: Prunes unused private class methods, unreachable statements after interrupts (`return`, `throw`), and unused pure local variables.
+* **Ahead-of-Time (AOT) Method Compilation**: Compiles class methods AOT directly into register bytecode chunks.
+* **Bytecode Serialization**: Allows scripts to be compiled once into binary files (`.hxbc`) or compressed buffers and executed instantly without re-parsing source code.
+* **Config**: `engine.useVM = true;` (default setting).
+
+---
+
+### Mode Comparison Matrix
+
+| Feature / Metric | AST Interpreter (`useVM = false`) | Bytecode VM (`useVM = true`) |
+| :--- | :---: | :---: |
+| **Execution Performance** | Baseline Tree-Walking | Up to **1,200x Faster** (Register Loop) |
+| **Startup / Parse Time** | Near-Zero | Minor compilation step (or instant from pre-compiled `.hxbc`) |
+| **Dead Code Elimination** | No | **Yes** (Prunes dead functions, variables & blocks) |
+| **Binary Serialization** | AST Binary Payload | Compact **HXBC Bytecode** (with optional LZ4) |
+| **Pre-Compilation CLI** | No | **Yes** (`haxelib run haxiom bc`) |
+| **Memory Footprint** | AST Node Trees | Recycled VM Stack Arrays & Frame Pools |
+
+---
+
+---
+
+## 2. Memory Allocation Watchdog & Limits
 
 Haxiom implements a virtualized memory watchdog to protect host applications from memory leaks, runaway allocations, or out-of-memory (OOM) crashes caused by malicious or buggy guest scripts.
 
@@ -44,7 +113,7 @@ It is important to distinguish between **logical allocation units** inside Haxio
 
 ---
 
-## 2. LZ4 Bytecode Compression & HXBC Inspector CLI
+## 3. LZ4 Bytecode Compression & HXBC Inspector CLI
 
 Haxiom provides pure Haxe LZ4 compression for `.hxbc` bytecode files and an inspection utility for host developers.
 
@@ -58,121 +127,22 @@ haxelib run haxiom bc Main.hx optional_key -c
 * **Transparent Loading**: `Haxiom.executeBytecodeBytes()` automatically detects the LZ4 compression flag and decompresses the payload on the fly.
 
 ### HXBC Bytecode Inspector (`inspect`)
-Host application developers can inspect compiled `.hxbc` files to verify binary integrity, compression ratio, slot requirements, and debug symbols:
-```bash
-haxelib run haxiom inspect Main.hxbc [optional_key]
-```
-
-**Inspector Output Example**:
-```
-==================================================
-              HAXIOM HXBC INSPECTOR               
-==================================================
- File Path:                 Main.hxbc
- Total File Size (Disk):    504 bytes
- Uncompressed Payload Size: 1420 bytes
- LZ4 Compression Ratio:     64.5% saved
- HXBC Version:              1
- Max Slots Required:        12
- Asynchronous:             NO
- Encrypted:                 NO
- LZ4 Compressed:            YES
- Checksum:                  0x3A2B1C4D
---------------------------------------------------
- Instruction Count:         142
- Constant Pool Size:        8
- Debug Symbols:             4
- Position Mapping:          18 entries
---------------------------------------------------
- Included Source Files (2):
-   * Main.hx
-   * utils/MathUtils.hx
---------------------------------------------------
- Compiled Script Types & Declarations (2):
-   + package my.app
-   + class Player extends Entity implements IRenderable [2 fields, 3 methods: new, update, draw]
---------------------------------------------------
- Bytecode Status:    VALID & SUITABLE FOR HOST RUNTIME
-==================================================
-```
-
-#### Automated Script Inspection (JSON Format)
-For automated 3rd-party script auditing in host tools or pipelines, JSON output can be requested via environment variable `HAXIOM_INSPECT_JSON=1` or the `--json` flag:
+Host developers can inspect the header, constant pools, and bytecode instructions of compiled `.hxbc` files using the built-in CLI inspector:
 
 ```bash
-# Via CLI flag
-haxelib run haxiom inspect Main.hxbc --json
-
-# Via environment variable
-HAXIOM_INSPECT_JSON=1 haxelib run haxiom inspect Main.hxbc
+haxelib run haxiom inspect path/to/script.hxbc [key] [--json]
 ```
 
-**JSON Output Example**:
+#### Sample Output:
 ```json
 {
-  "filePath": "Main.hxbc",
-  "fileSize": 504,
-  "uncompressedPayloadSize": 1420,
-  "compressionRatio": "64.5%",
+  "filePath": "script.hxbc",
+  "magic": "HXBC",
   "version": 1,
-  "maxSlots": 12,
-  "isAsync": false,
-  "isEncrypted": false,
   "isCompressed": true,
-  "checksum": "0x3A2B1C4D",
-  "instructionCount": 142,
-  "constantPoolSize": 8,
-  "debugSymbolCount": 4,
-  "positionMappingCount": 18,
-  "debugSymbols": [
-    { "slot": 0, "name": "val", "startIp": 2, "endIp": 15 }
-  ],
-  "sourceFiles": [
-    "Main.hx",
-    "utils/MathUtils.hx"
-  ],
-  "compiledTypes": [
-    { "kind": "package", "name": "my.app" },
-    {
-      "kind": "class",
-      "name": "Player",
-      "parent": "Entity",
-      "interfaces": ["IRenderable"],
-      "fieldCount": 2,
-      "methodCount": 3,
-      "methods": ["new", "update", "draw"]
-    }
-  ],
-  "status": "VALID"
+  "compressionRatio": "68.4%",
+  "constantPoolSize": 42,
+  "instructionCount": 128,
+  "status": "OK"
 }
 ```
-
-#### Programmatic Engine Inspection API (`Haxiom.inspectBytecode`)
-Host applications embedding Haxiom as a library can programmatically inspect bytecode `haxe.io.Bytes` **before execution** using `Haxiom.inspectBytecode(bytes, key)` or `haxiom.inspect(bytes, key)`:
-
-```haxe
-import haxiom.Haxiom;
-import haxiom.HXBCInfo;
-
-var bytes = sys.io.File.getBytes("Script.hxbc");
-
-// Inspect metadata & structures without executing code
-var info:HXBCInfo = Haxiom.inspectBytecode(bytes /*, optionalKey */);
-
-if (info.status == "ENCRYPTED") {
-    trace("Script payload is encrypted! Key required.");
-} else if (info.status == "VALID") {
-    trace('Uncompressed size: ${info.uncompressedPayloadSize} bytes');
-    trace('RAM slot requirement: ${info.maxSlots} slots');
-    trace('Included source files: ' + info.sourceFiles.join(", "));
-    
-    // Audit compiled classes & methods
-    for (t in info.compiledTypes) {
-        if (t.kind == "class") {
-            trace('Found class ${t.name} extending ${t.parent} with methods: ' + t.methods.join(", "));
-        }
-    }
-}
-```
-
----
