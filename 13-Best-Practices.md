@@ -10,6 +10,7 @@ This page summarizes core best practices, architectural patterns, and security g
 - [4. Set Hard Limits for Memory and Instruction Execution Budgets](#4-set-hard-limits-for-memory-and-instruction-execution-budgets)
 - [5. Explicitly Dispose Engines (`engine.dispose()`) to Prevent Memory & Fiber Leaks](#5-explicitly-dispose-engines-enginedispose-to-prevent-memory--fiber-leaks)
 - [6. Use `#if !haxiom_script` Dummy Scopes for IDE Auto-Complete](#6-use-if-haxiom_script-dummy-scopes-for-ide-auto-complete)
+- [7. Treat Haxiom Scripts as Modular Extensions, Not Application Runtimes](#7-treat-haxiom-scripts-as-modular-extensions-not-application-runtimes)
 
 ---
 
@@ -112,3 +113,19 @@ class MainScript {
     }
 }
 ```
+
+---
+
+---
+
+## 7. Treat Haxiom Scripts as Modular Extensions, Not Application Runtimes
+
+Haxiom scripts (and compiled `.hxbc` bytecode payloads) should always be treated as **modular extensions** that build on top of, and extend, your core host application rather than monolithic applications that attempt to replace host runtimes.
+
+### Key Architectural Guidelines:
+
+* **Modular Script Design**: A Haxiom module should extend host functionality (e.g., game rules, custom entity behaviors, level logic, or UI plugin components) rather than replacing the host app or redefining its core runtime logic. Platform-agnostic modules can easily be shared across host applications, operating systems, and target platforms to provide a consistent user experience.
+* **Preserve Platform Independence**: Avoid bundling target-specific host functionality (such as direct `sys.FileSystem` or `sys.io.File` access) directly inside guest scripts. Doing so can break the Virtual Machine on targets like Web Browsers (JavaScript/Wasm) or mobile platforms.
+* **Respect Framework Lifecycles**: Application frameworks (such as OpenFL, Lime, or Feathers UI) feature their own specialized application bootstrapping processes. For example, an OpenFL application relies on a `project.xml` manifest, window setup, hardware initialization, and platform-specific event loops. While it is technically possible to register framework types inside Haxiom, guest scripts should **never** attempt to bootstrap the entire framework or manage window event loops directly.
+* **Host-First Initialization**: Perform all environment setup, framework bootstrapping, and window creation on the Host side. Expose clean, high-level hooks, event callbacks, or plugin contracts to guest scripts.
+
