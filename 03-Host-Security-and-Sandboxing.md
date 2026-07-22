@@ -388,6 +388,14 @@ motion.Actuate.tween(mySprite, 1.0, {alpha: 0.0}).onComplete(myCallback);
 3. Haxiom checks whether `motion.actuators.SimpleActuator` is whitelisted.
 4. Because `SimpleActuator` resides in `motion.actuators.*` and was not explicitly whitelisted, Haxiom's sandbox blocks access and throws a Security Error.
 
+#### Can Exposing & Whitelisting Function Return Types Be Done Automatically?
+
+**No.** Automatically whitelisting returned types would compromise Haxiom's core security model.
+
+If Haxiom automatically whitelisted any type returned by an exposed function, an easily overlooked host method, helper library, or base class getter could return a system-sensitive host object (such as `sys.io.File`, `sys.net.Socket`, or a root application handle). Automatically granting guest scripts field access to every transitively returned type would open unintended attack vectors, undermining the strict sandbox guarantees Haxiom is built to enforce.
+
+For this reason, **all exposed types and packages must remain explicit**. Host developers maintain full, intentional control over which native surfaces guest scripts can access.
+
 ---
 
 ### Smart Actionable Diagnostic Security Errors
