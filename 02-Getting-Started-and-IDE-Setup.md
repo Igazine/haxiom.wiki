@@ -12,19 +12,32 @@ Setup instructions, IDE-friendly host interop (`#if !haxiom_script`), entry poin
 
 ---
 
-## 1. IDE-Friendly Host Interop (`#if !haxiom_script` dummy scope pattern)
+## 1. IDE-Friendly Host Interop (`extern` declarations & `#if !haxiom_script`)
 
 ### The Challenge
-When scripts live outside the host's classpath or are compiled dynamically, referencing host-provided variables (e.g. `container`) directly in a script produces compilation errors and red squiggles in IDEs and Haxe Language Server because the symbols are undeclared.
+When scripts live outside the host's classpath or reference host-provided APIs, referencing undeclared symbols directly produces compilation errors and red squiggles in IDEs and the Haxe Language Server (LSP).
 
-### The Solution
-Use Haxiom's runtime preprocessor flag `haxiom_script` to hide dummy declarations from the runtime interpreter while exposing them to the local IDE compilation context.
+### The Solutions
 
-#### Script Code:
+#### Approach 1: Native `extern` Surface Declarations (Recommended)
+Declare `extern class` or `extern` static methods directly inside guest scripts. Extern declarations provide 100% native IDE autocompletion and type checking without generating VM bytecode or needing preprocessor conditionals:
+
 ```haxe
-package;
+extern class HostRenderer {
+    static function render(id:Int, x:Float, y:Float):Void;
+}
 
-// This helper only exists for the local Haxe Language Server
+class Demo {
+    static public function main() {
+        HostRenderer.render(1, 10.0, 20.0);
+    }
+}
+```
+
+#### Approach 2: Preprocessor Dummy Scopes (`#if !haxiom_script`)
+Use Haxiom's runtime preprocessor flag `haxiom_script` to hide dummy declarations from the runtime interpreter while exposing them to the local IDE compilation context:
+
+```haxe
 #if !haxiom_script
 class ScriptContext {
     public static var container:Dynamic;
@@ -33,7 +46,6 @@ class ScriptContext {
 
 class Demo {
     static public function main() {
-        // Safe to type in the IDE with no compiler/LSP errors
         trace("Main container: " + ScriptContext.container);
     }
 }
