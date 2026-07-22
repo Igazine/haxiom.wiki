@@ -10,6 +10,7 @@ Complete security reference for sandboxing host objects, property walk protectio
 - [4. Secure Host Globals (Final-by-Default `setGlobal`)](#4-secure-host-globals-final-by-default-setglobal)
 - [5. Sandboxing Architecture: Whitelist Guards vs. Proxy Patterns](#5-sandboxing-architecture-whitelist-guards-vs-proxy-patterns)
 - [6. Host Security & Property Walk Protection (`setFieldAccessFilter`)](#6-host-security--property-walk-protection-setfieldaccessfilter)
+- [7. Handling Return Types & Fluent API Method Chains](#7-handling-return-types--fluent-api-method-chains)
 
 ---
 
@@ -360,3 +361,66 @@ haxiom.setGlobal("NetworkAPI", {
 3. **Decoupled Engine API**: Guest scripts interact with stable, domain-specific proxy interfaces rather than internal implementation details of the host framework.
 
 ---
+
+---
+
+## 7. Handling Return Types & Fluent API Method Chains
+
+### The Challenge of Returned Helper Objects
+
+When host developers expose a library entry point (e.g. `engine.exposeClass("motion.Actuate", motion.Actuate)`), guest scripts often call methods that return instances of **internal helper classes from child packages** that were not explicitly registered.
+
+A classic real-world example is Haxe's `Actuate` tweening library:
+
+```haxe
+// Host exposes the main entry point:
+engine.exposeClass("motion.Actuate", motion.Actuate);
+```
+
+Guest script code executes:
+```haxe
+motion.Actuate.tween(mySprite, 1.0, {alpha: 0.0}).onComplete(myCallback);
+```
+
+#### Why a Security Error Occurs:
+1. `Actuate.tween(...)` executes successfully and returns an instance of `motion.actuators.SimpleActuator` (or `GenericActuator`).
+2. The script attempts to evaluate `.onComplete(...)` on that returned actuator object.
+3. Haxiom checks whether `motion.actuators.SimpleActuator` is whitelisted.
+4. Because `SimpleActuator` resides in `motion.actuators.*` and was not explicitly whitelisted, Haxiom's sandbox blocks access and throws a Security Error.
+
+---
+
+### Smart Actionable Diagnostic Security Errors
+
+To ensure developers are not left guessing why a return object was blocked, Haxiom provides **actionable diagnostic security error messages** that state the exact non-whitelisted class name and print the precise copy-paste code snippet needed to allow access:
+
+```text
+Security Error: Access to field "onComplete" is not allowed on non-whitelisted class "motion.actuators.SimpleActuator".
+Hint: To allow field access to this class in your host application, add:
+  haxiom.exposePackage("motion.actuators.*") or haxiom.exposeClass("motion.actuators.SimpleActuator", motion.actuators.SimpleActuator)
+```
+
+---
+
+### How to Expose Packages & Helper Return Objects
+
+To resolve security blocks on fluent return objects while preserving strict security:
+
+1. **Expose the Specific Package Pattern (`exposePackage`)**:
+   ```haxe
+   engine.exposeClass("motion.Actuate", motion.Actuate);
+   engine.exposePackage("motion.actuators.*"); // Allows field access to all actuators returned by Actuate
+   ```
+
+2. **Expose the Specific Class (`exposeClass`)**:
+   ```haxe
+   engine.exposeClass("motion.actuators.SimpleActuator", motion.actuators.SimpleActuator);
+   ```
+
+> [!TIP]
+> **Unified Host API Family**:
+> Haxiom features a clean, unified `expose...` host API family:
+> - `haxiom.exposeClass("fq.Name", ClassRef)` (alias for `registerClass`)
+> - `haxiom.exposeEnum("fq.Name", EnumRef)` (alias for `registerEnum`)
+> - `haxiom.exposeValue("globalName", value)` (alias for `setGlobal`)
+> - `haxiom.exposePackage("package.pattern.*")` (alias for `allowPackage`)
