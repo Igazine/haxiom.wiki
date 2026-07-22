@@ -107,4 +107,4 @@ Sub-second live hot-reloading architecture, `haxiom.dispose()` lifecycle, cache 
 - 1. Hot-Reloading & Live Script Development
 
 ### [Tooling & Bytecode CLI](12-Tooling-and-CLI)
-Bytecode compilation & inspection CLI (`haxelib run haxiom bc/inspect`), metadata limitations, and macro limitations.
+Bytecode compilation & inspection CLI (`haxelib run haxiom bc/inspect`)
