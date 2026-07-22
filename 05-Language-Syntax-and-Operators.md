@@ -4,7 +4,7 @@ Complete reference matrix for Haxe constants, literals, operators, precedence, s
 
 ## Table of Contents
 
-- [1. Haxe Constants & Literals Support Matrix](#1-haxe-constants-literals-support-matrix)
+- [1. Haxe Constants & Literals Support Matrix](#1-haxe-constants--literals-support-matrix)
 - [2. Haxe Operators Support Matrix](#2-haxe-operators-support-matrix)
 - [3. String Interpolation & Comprehensions](#3-string-interpolation--comprehensions)
 - [4. Rest Arguments (`...args`)](#4-rest-arguments-args)
