@@ -305,12 +305,55 @@ In standard Haxe, `inline` is a compiler optimization modifier.
 * **Why**: Dynamic call-site code substitution in a VM/Interpreter provides minimal benefits while adding massive load-time compilation complexity.
 * **Benefit**: Ignoring `inline` at runtime allows developers to seamlessly copy-paste helper libraries and utility classes from standard Haxe codebases (which heavily utilize `inline`) without triggering syntax or compilation errors.
 
-### The `extern` Keyword (Forbidden)
-The `extern` keyword is used in standard Haxe to define bindings to external platform-native APIs (e.g. JS libraries, C++ binaries).
-* **Haxiom Support**: The `extern` keyword is **strictly forbidden** inside Haxiom guest scripts.
-* **Why**: Sandboxed guest scripts must remain completely platform-independent and isolated. Exposing target-specific platforms/libraries directly via `extern` violates sandbox safety rules and breaks cross-target compatibility.
-* **Compile-Time Error**: Any top-level class, class member, or expression utilizing `extern` will fail compilation immediately with a `CompileException`:
-  `"Haxe externs are not supported in Haxiom guest scripts to ensure cross-target compatibility."`
+### The `extern` Keyword (LSP-Safe Host Surface Declarations)
+In standard Haxe, `extern` defines bindings to native platform APIs. In Haxiom, the `extern` keyword is supported to provide **LSP-safe host surface declarations** for guest scripts.
+
+* **Haxiom Support**: `extern class` definitions and `extern` class members (methods and fields) are parsed, type-checked, and registered in static type tables, but **produce zero bytecode instructions** at runtime.
+* **Why**: Guest scripts often need IDE autocompletion, hover documentation, and static type-checking when referencing host-provided APIs (`engine.registerClass`, `engine.setGlobal`). Declaring `extern` classes and members inside guest scripts enables full LSP support without polluting VM bytecode or creating redundant runtime classes.
+* **Member Visibility**: Members of an `extern class` default to `public` visibility automatically.
+
+#### Syntax & Usage Examples
+
+1. **`extern class` Declaration**:
+```haxe
+extern class HostRenderer {
+    static var drawCount:Int;
+    static function render(entityId:Int, x:Float, y:Float):Void;
+}
+
+class Main {
+    static public function main():Void {
+        HostRenderer.render(101, 12.5, 45.0);
+    }
+}
+```
+
+2. **Class-Member `extern` Method**:
+```haxe
+class GameLoop {
+    extern static public function hostLog(message:String):Void;
+
+    static public function update():Void {
+        hostLog("Frame updated");
+    }
+}
+```
+
+#### Enforced Syntax Rules & Limitations
+
+1. **Sealed Extern Classes (No Inheritance)**:
+   - `extern class` definitions cannot use `extends` (Compile Error: `"Extern classes in Haxiom cannot use 'extends'"`).
+   - Guest classes cannot extend an `extern class` (Compile Error: `"Cannot extend extern class '<Name>'"`).
+   - *Rationale*: Host objects are provided and managed by the host application. Dynamic runtime subclassing of host native classes from guest script space introduces security leaks and method dispatch ambiguity.
+
+2. **Explicit Return Type Required**:
+   - `extern` methods must explicitly declare a return type (Compile Error: `"Extern methods must explicitly define a return type"`).
+
+3. **Root-Level Function/Var Prohibited**:
+   - `extern` functions and variables must be declared inside a class or must be `extern class` definitions. Floating `extern function foo():Void;` at script root level is prohibited (Compile Error: `"Extern variables and functions must be declared inside a class or must be extern classes"`).
+
+4. **Runtime Host Binding Requirement**:
+   - Invoking an `extern` method or accessing an `extern class` that was not bound by the host application (`engine.registerClass` / `engine.setGlobal`) will raise a runtime exception: `ScriptException: Unbound Host Extern '<Name>'`.
 
 ---
 

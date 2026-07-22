@@ -72,7 +72,7 @@ Complete reference matrix for Haxe constants, literals, operators, precedence, s
 - 6. Semicolon Enforcement Rules
 - 7. Comment Blocks & Syntax
 - 8. Preprocessor & Compiler Conditionals
-- 9. Keyword Restrictions: `inline` vs. `extern`
+- 9. Keyword Semantics: `inline` vs. `extern` (LSP Host Surfaces)
 - 10. Supported Built-In Metadata Tags
 
 ### [Object-Oriented Programming (OOP)](06-Object-Oriented-Programming)

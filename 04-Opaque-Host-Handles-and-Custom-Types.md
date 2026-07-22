@@ -121,6 +121,7 @@ haxiom.setGlobal("player", playerSprite);
 
 - **Runtime Execution**: Reads/writes fields and invokes methods via native Haxe reflection and VM Polymorphic Inline Caching.
 - **Whitelist Integration**: Automatically adds `"openfl.display.Sprite"` to `importWhitelist` so scripts can write `import openfl.display.Sprite;` and use `var s:Sprite;` type annotations.
+- **LSP Surface Declarations (`extern class`)**: Guest scripts can declare `extern class Sprite { ... }` to enable IDE autocompletion and static type-checking for registered host classes without generating runtime bytecode.
 
 ---
 
