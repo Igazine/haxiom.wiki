@@ -10,6 +10,7 @@ Scope-aware namespacing, wildcard imports (`import package.*;`), `enum abstract`
 - [4. Anonymous Structure Extensions (`> ParentTypedef`)](#4-anonymous-structure-extensions-parenttypedef)
 - [5. Generic Type Parameter Constraints (`T:Constraint`)](#5-generic-type-parameter-constraints-tconstraint)
 - [6. Abstract Types, Generic Types, & Compile-Time Metaprogramming Limitations](#6-abstract-types-generic-types--compile-time-metaprogramming-limitations)
+- [7. Reflection & Type API Limitations (`Reflect` & `Type` APIs)](#7-reflection--type-api-limitations-reflect--type-apis)
 
 ---
 
@@ -215,3 +216,33 @@ Due to Haxiom operating at runtime without the full Haxe compiler macro/monomorp
 - **Use `typedef` for Data Contracts**: Instead of wrapping script data in complex abstract types, use structural `typedef` definitions (`typedef Point = {x:Float, y:Float}`) which are lightweight and fully type-checked.
 - **Expose Host Abstracts via FFI**: If your application relies on complex abstract types with custom operator logic, define and expose them from the host application using `FFI.registerClass` or `@:haxiom.expose`.
 - **Use `HostRef<T>` for Opaque Host Handles**: For host-side generic or abstract references that scripts should not inspect, wrap them in `haxiom.HostRef<T>`.
+
+---
+
+---
+
+## 7. Reflection & Type API Limitations (`Reflect` & `Type` APIs)
+
+Haxiom enforces specific restrictions regarding Haxe's standard reflection (`Reflect`) and type inspection (`Type`) APIs inside guest scripts.
+
+### Why Standard Haxe Reflection is Restricted in Guest Scripts
+1. **Dynamic Virtual Types vs. Native RTTI**:
+   In standard Haxe, `Reflect` and `Type` operate on native target Run-Time Type Information (RTTI) and compiled class prototypes. In Haxiom, guest script classes (`HaxiomClass`) and instances (`HaxiomInstance`) are dynamic virtual structures managed by Haxiom's interpreter/VM. Passing a guest script object to native `Reflect.field()` or `Type.getClass()` inspects the underlying Haxiom engine wrapper rather than the script's virtual class.
+2. **Sandbox & Security Isolation**:
+   Exposing unrestricted `Reflect` or `Type` APIs to guest scripts would allow scripts to inspect host-internal class hierarchies, resolve un-whitelisted host classes (via `Type.resolveClass`), or invoke private native methods, creating a major security risk.
+
+### Sub-API Support Matrix
+
+| API Method | Status in Guest Scripts | Behavior / Reason | Recommended Workaround |
+| :--- | :---: | :--- | :--- |
+| **`Reflect.field` / `setField`** | ❌ Not Supported / Restricted | Does not resolve dynamic guest script fields; blocked by security sandboxing. | Use direct field access (`obj.fieldName`) or anonymous structure indexing. |
+| **`Reflect.callMethod`** | ❌ Not Supported | Cannot dynamically reflect onto native host methods or guest closures. | Call methods directly (`obj.methodName(...)`) or use `Function.bind()`. |
+| **`Reflect.fields` / `hasField`** | ❌ Not Supported | Static class methods are erased on compiled host targets (CPP, HL). | Use structural `typedef` definitions or host-exposed helper methods. |
+| **`Type.getClass` / `getClassName`** | ❌ Not Supported | Returns the internal `HaxiomInstance` host class rather than the script class. | Use `is` operator (`if (obj is MyClass)`) or `Std.isOfType()`. |
+| **`Type.createInstance`** | ❌ Not Supported | Native `Type.createInstance` cannot instantiate virtual guest script classes. | Use standard constructor syntax (`new MyClass(args)`). |
+| **`Type.getEnumConstructs`** | ❌ Not Supported | Does not resolve guest enum constructors. | Refer to enum constructors directly by name. |
+| **`Std.isOfType(obj, Cls)`** | ✅ **Fully Supported** | **Haxiom overrides `Std.isOfType`** inside guest scripts to properly resolve virtual script inheritance! | Use `Std.isOfType(obj, MyClass)` or `(obj is MyClass)` for all type checking. |
+
+### Recommended Alternatives
+* **Type Verification**: Always use `(obj is MyClass)` or `Std.isOfType(obj, MyClass)`. Haxiom's emulated `Std` library safely resolves both native host types and virtual guest classes.
+* **Dynamic Instantiation**: Use standard Haxe `new` expressions (`new MyClass()`), or use `haxiom.construct("ClassName")` from the Host side.

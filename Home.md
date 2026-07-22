@@ -77,6 +77,7 @@ Scope-aware namespacing, wildcard imports (`import package.*;`), `enum abstract`
 - 4. Anonymous Structure Extensions (`> ParentTypedef`)
 - 5. Generic Type Parameter Constraints (`T:Constraint`)
 - 6. Abstract Types, Generic Types, & Compile-Time Metaprogramming Limitations
+- 7. Reflection & Type API Limitations (`Reflect` & `Type` APIs)
 
 ### [Asynchronous Scripting & Cooperative Fibers](08-Asynchronous-Scripting-and-Fibers)
 Non-blocking asynchronous script execution using user-land cooperative fibers (`VMFiber`) and implicit `HaxiomHost.await()` detection.
