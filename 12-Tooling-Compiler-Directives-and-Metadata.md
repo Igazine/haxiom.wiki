@@ -6,8 +6,7 @@ Bytecode compilation CLI (`haxiom-cli`), preprocessor conditionals (`#if`), keyw
 
 - [1. Metadata Limitation in Guest Scripts](#1-metadata-limitation-in-guest-scripts)
 - [2. Haxe Macros Limitation in Guest Scripts](#2-haxe-macros-limitation-in-guest-scripts)
-- [3. Bytecode Compilation & Inspection Command Line Interface (CLI)]
-(#3-bytecode-compilation--inspection-command-line-interface-cli)
+- [3. Bytecode Compilation & Inspection Command Line Interface (CLI)](#3-bytecode-compilation--inspection-command-line-interface-cli)
 - [4. Preprocessor & Compiler Conditionals](#4-preprocessor-compiler-conditionals)
 - [5. Keyword Restrictions: `inline` vs. `extern`](#5-keyword-restrictions-inline-vs-extern)
 - [6. Supported Built-In Metadata Tags](#6-supported-built-in-metadata-tags)
