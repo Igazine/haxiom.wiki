@@ -388,6 +388,20 @@ motion.Actuate.tween(mySprite, 1.0, {alpha: 0.0}).onComplete(myCallback);
 3. Haxiom checks whether `motion.actuators.SimpleActuator` is whitelisted.
 4. Because `SimpleActuator` resides in `motion.actuators.*` and was not explicitly whitelisted, Haxiom's sandbox blocks access and throws a Security Error.
 
+#### Example 2: Property Getters Returning Un-Exposed Helper Objects (`canvas.graphics`)
+
+A similar situation occurs when accessing object properties that return un-exposed host types:
+```haxe
+// Host exposes Sprite:
+engine.exposeClass("openfl.display.Sprite", Sprite);
+```
+Guest script code executes:
+```haxe
+var g = canvas.graphics; // canvas is an openfl.display.Sprite
+g.clear();               // canvas.graphics returns an openfl.display.Graphics instance
+```
+Even though `Sprite` is exposed, `Graphics` (`openfl.display.Graphics`) is a separate host class. Accessing `.clear()` on `g` throws a Security Error unless `Graphics` is explicitly exposed via `engine.exposeClass("openfl.display.Graphics", Graphics)`.
+
 #### Can Exposing & Whitelisting Function Return Types Be Done Automatically?
 
 **No.** Automatically whitelisting returned types would compromise Haxiom's core security model.
