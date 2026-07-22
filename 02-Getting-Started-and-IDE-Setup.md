@@ -1,10 +1,10 @@
 # Getting Started & IDE Integration
 
-Setup instructions, IDE-friendly host interop (`#if !haxiom_script`), entry points (`main()`), static scoping, instance reusability, and calling script methods from host code.
+Setup instructions, IDE-friendly host interop (`extern` declarations & `#if !haxiom_script`), entry points (`main()`), static scoping, instance reusability, and calling script methods from host code.
 
 ## Table of Contents
 
-- [1. IDE-Friendly Host Interop (`#if !haxiom_script` dummy scope pattern)](#1-ide-friendly-host-interop-if-haxiom_script-dummy-scope-pattern)
+- [1. IDE-Friendly Host Interop (`extern` declarations & `#if !haxiom_script`)](#1-ide-friendly-host-interop-extern-declarations--if-haxiom_script)
 - [2. Automatic Entry Point Execution (`main()`)](#2-automatic-entry-point-execution-main)
 - [3. Implicit Static Scoping inside Static Methods](#3-implicit-static-scoping-inside-static-methods)
 - [4. Sequential Execution vs Clean Slate (Instance Reusability)](#4-sequential-execution-vs-clean-slate-instance-reusability)

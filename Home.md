@@ -49,10 +49,10 @@ Comprehensive guide to Haxiom's dual-engine architecture (AST Interpreter vs. HX
 - 3. LZ4 Bytecode Compression & HXBC Inspector CLI
 
 ### [Getting Started & IDE Integration](02-Getting-Started-and-IDE-Setup)
-Setup instructions, IDE-friendly host interop (`#if !haxiom_script`), entry points (`main()`), static scoping, instance reusability, and calling script methods from host code.
+Setup instructions, IDE-friendly host interop (`extern` declarations & `#if !haxiom_script`), entry points (`main()`), static scoping, instance reusability, and calling script methods from host code.
 
 **Topics Covered**:
-- 1. IDE-Friendly Host Interop (`#if !haxiom_script` dummy scope pattern)
+- 1. IDE-Friendly Host Interop (`extern` declarations & `#if !haxiom_script`)
 - 2. Automatic Entry Point Execution (`main()`)
 - 3. Implicit Static Scoping inside Static Methods
 - 4. Sequential Execution vs Clean Slate (Instance Reusability)
