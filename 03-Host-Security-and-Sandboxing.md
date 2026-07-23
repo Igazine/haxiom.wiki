@@ -11,6 +11,7 @@ Complete security reference for sandboxing host objects, property walk protectio
 - [5. Sandboxing Architecture: Whitelist Guards vs. Proxy Patterns](#5-sandboxing-architecture-whitelist-guards-vs-proxy-patterns)
 - [6. Host Security & Property Walk Protection (`setFieldAccessFilter`)](#6-host-security--property-walk-protection-setfieldaccessfilter)
 - [7. Handling Return Types & Fluent API Method Chains](#7-handling-return-types--fluent-api-method-chains)
+- [8. Host-Side Script Caller Identification (`engine.currentCaller`)](#8-host-side-script-caller-identification-enginecurrentcaller)
 
 ---
 
@@ -438,6 +439,49 @@ To resolve security blocks on fluent return objects while preserving strict secu
    ```haxe
    engine.exposeClass("motion.actuators.SimpleActuator", motion.actuators.SimpleActuator);
    ```
+
+---
+
+---
+
+## 8. Host-Side Script Caller Identification (`engine.currentCaller`)
+
+Host applications often need to verify which guest script, module, method, and source line triggered a native FFI function call (e.g. for security auditing, action logging, or context-aware permission checks).
+
+Haxiom provides the `engine.currentCaller` instance property on the host engine.
+
+### `ScriptStackFrame` Data Structure
+
+```haxe
+typedef ScriptStackFrame = {
+    var file:String;        // e.g. "scripts/SnakeGame.hx"
+    var className:String;   // e.g. "SnakeGame"
+    var methodName:String;  // e.g. "update"
+    var line:Int;           // e.g. 195
+    var column:Int;         // e.g. 4
+}
+```
+
+### Usage Example
+
+```haxe
+// Expose a host function:
+engine.exposeValue("saveGame", function(slotId:Int) {
+    var caller:ScriptStackFrame = engine.currentCaller;
+    
+    if (caller != null) {
+        trace('Save requested by ${caller.className}.${caller.methodName} at ${caller.file}:${caller.line}:${caller.column}');
+    } else {
+        trace("Save called natively by host application code.");
+    }
+});
+```
+
+### Key Behavioral Rules:
+* **Host-Only Access**: `engine.currentCaller` is strictly an engine instance property on the host side. Guest scripts have zero access to stack inspection.
+* **`null` Return on Native Host Calls**: Returns `null` whenever the host function is invoked directly by native host code or when the script engine is idle.
+* **Real-Time Stack Tracking**: Evaluates live execution call frames. Resets to `null` the instant FFI function execution finishes and returns control across the FFI boundary.
+* **Cooperative Fiber & Async Parity**: Cooperative fibers (`VMFiber`) preserve call stack frames across `HaxiomHost.await()` points. When a suspended fiber resumes and calls a host method, `engine.currentCaller` accurately identifies the post-await line and column coordinates.
 
 > [!TIP]
 > **Unified Host API Family**:
