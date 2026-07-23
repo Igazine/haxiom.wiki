@@ -90,6 +90,7 @@ Complete reference matrix for Haxe constants, literals, operators, precedence, s
 - 8. Preprocessor & Compiler Conditionals
 - 9. Keyword Semantics: `inline` vs. `extern` (LSP Host Surfaces)
 - 10. Supported Built-In Metadata Tags
+- 11. Static Extensions (`using` Keyword)
 
 ### [Object-Oriented Programming (OOP)](06-Object-Oriented-Programming)
 OOP features in Haxiom: method overrides (`override`), abstract classes and methods, function binding (`.bind()`), and native integration rules.

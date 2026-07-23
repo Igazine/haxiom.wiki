@@ -14,6 +14,7 @@ Complete reference matrix for Haxe constants, literals, operators, precedence, s
 - [8. Preprocessor & Compiler Conditionals](#8-preprocessor--compiler-conditionals)
 - [9. Keyword Restrictions: `inline` vs. `extern`](#9-keyword-restrictions-inline-vs-extern)
 - [10. Supported Built-In Metadata Tags](#10-supported-built-in-metadata-tags)
+- [11. Static Extensions (`using` Keyword)](#11-static-extensions-using-keyword)
 
 ---
 
@@ -371,5 +372,59 @@ Haxiom implements native support (both compile-time and runtime) for a specific 
 ### 2. Dead Code Elimination (DCE) Preservation
 * **`@:keep`**: Marks a class, method, or class field to be preserved from guest-script Dead Code Elimination (DCE). Even if there are zero references in the script, the annotated entity is kept in the output.
 * **`@:keepSub`**: Extends `@:keep` behavior transitively to the annotated class and all of its subclasses. Any subclass extending a class marked with `@:keepSub` will automatically be preserved from DCE.
+
+---
+
+---
+
+## 11. Static Extensions (`using` Keyword)
+
+Haxiom natively supports Haxe **Static Extensions** via the `using` keyword in both AST Interpreter mode and Bytecode VM mode. Static extensions allow "pseudo-extending" existing types without modifying their source code by declaring static methods whose first argument matches the extending type.
+
+### Supported Use Cases
+
+#### 1. Standard Library Modules (`using StringTools`, `using Lambda`)
+```haxe
+using StringTools;
+using Lambda;
+
+class Main {
+    static public function main() {
+        var name = "   tamas   ";
+        trace(name.trim()); // StringTools.trim(name) -> "tamas"
+        
+        var numbers = [10, 20, 30];
+        trace(numbers.has(20)); // Lambda.has(numbers, 20) -> true
+    }
+}
+```
+
+#### 2. Host-Exposed Extension Classes
+Host applications can expose custom helper classes containing static methods and bring them into scope with `using`:
+```haxe
+using MyHostExtensions;
+
+var val = 21;
+trace(val.doubleVal()); // MyHostExtensions.doubleVal(val) -> 42
+```
+
+#### 3. Local Script Extension Classes
+Guest scripts can define local helper classes inside the script file and extend types using `using`:
+```haxe
+class LocalExt {
+    public static function square(n:Int):Int {
+        return n * n;
+    }
+}
+
+using LocalExt;
+
+class Main {
+    static public function main() {
+        var num = 5;
+        trace(num.square()); // LocalExt.square(num) -> 25
+    }
+}
+```
 
 ---
