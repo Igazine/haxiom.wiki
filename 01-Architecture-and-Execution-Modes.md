@@ -156,14 +156,14 @@ Haxiom features a low-level engine lifecycle state machine (`VMState`), giving h
 
 ```mermaid
 graph TD
-    UNINIT["VMState.UNINITIALIZED"] -->|engine.interpret()| RUNNING["VMState.RUNNING"]
-    RUNNING -->|Top-level script finishes| IDLE["VMState.IDLE"]
-    IDLE -->|engine.call() / execute()| RUNNING
-    RUNNING -->|Fiber await()| SUSPENDED["VMState.SUSPENDED"]
-    SUSPENDED -->|Future resolves| RUNNING
-    RUNNING -->|Unhandled Error / Budget Limit| HALTED["VMState.HALTED"]
-    HALTED -->|engine.reset() / new interpret()| UNINIT
-    ANY["ANY STATE"] -->|engine.dispose()| DISPOSED["VMState.DISPOSED"]
+    UNINIT["VMState.UNINITIALIZED"] -->|"engine.interpret()"| RUNNING["VMState.RUNNING"]
+    RUNNING -->|"Top-level script finishes"| IDLE["VMState.IDLE"]
+    IDLE -->|"engine.call() / execute()"| RUNNING
+    RUNNING -->|"Fiber await()"| SUSPENDED["VMState.SUSPENDED"]
+    SUSPENDED -->|"Future resolves"| RUNNING
+    RUNNING -->|"Unhandled Error / Budget Limit"| HALTED["VMState.HALTED"]
+    HALTED -->|"engine.reset() / new interpret()"| UNINIT
+    ANY["ANY STATE"] -->|"engine.dispose()"| DISPOSED["VMState.DISPOSED"]
 ```
 
 ### Lifecycle States (`VMState`)
