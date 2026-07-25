@@ -7,6 +7,7 @@ Comprehensive guide to Haxiom's dual-engine architecture (AST Interpreter vs. HX
 - [1. Dual-Engine Architecture: AST Interpreter vs. Register Bytecode VM](#1-dual-engine-architecture-ast-interpreter-vs-register-bytecode-vm)
 - [2. Memory Allocation Watchdog & Limits](#2-memory-allocation-watchdog--limits)
 - [3. LZ4 Bytecode Compression & HXBC Inspector CLI](#3-lz4-bytecode-compression--hxbc-inspector-cli)
+- [4. Low-Level VM State Machine (`VMState`)](#4-low-level-vm-state-machine-vmstate)
 
 ---
 
@@ -146,3 +147,36 @@ haxelib run haxiom inspect path/to/script.hxbc [key] [--json]
   "status": "OK"
 }
 ```
+
+---
+
+## 4. Low-Level VM State Machine (`VMState`)
+
+Haxiom features a low-level engine lifecycle state machine (`VMState`), giving host applications explicit visibility and safeguards across engine execution phases.
+
+```mermaid
+graph TD
+    UNINIT["VMState.UNINITIALIZED"] -->|engine.interpret()| RUNNING["VMState.RUNNING"]
+    RUNNING -->|Top-level script finishes| IDLE["VMState.IDLE"]
+    IDLE -->|engine.call() / execute()| RUNNING
+    RUNNING -->|Fiber await()| SUSPENDED["VMState.SUSPENDED"]
+    SUSPENDED -->|Future resolves| RUNNING
+    RUNNING -->|Unhandled Error / Budget Limit| HALTED["VMState.HALTED"]
+    HALTED -->|engine.reset() / new interpret()| UNINIT
+    ANY["ANY STATE"] -->|engine.dispose()| DISPOSED["VMState.DISPOSED"]
+```
+
+### Lifecycle States (`VMState`)
+
+- **`VMState.UNINITIALIZED`**: Engine instance instantiated; no script evaluated yet.
+- **`VMState.RUNNING`**: Actively evaluating AST expression trees or VM bytecode opcodes.
+- **`VMState.IDLE`**: Top-level script initialization finished. Scope pools, compiled bytecode, exported functions, and host bindings are retained for zero-overhead method calls or signal execution.
+- **`VMState.SUSPENDED`**: Engine execution paused on a cooperative `VMFiber` `await()` suspension while waiting for a `Future` to resolve.
+- **`VMState.HALTED`**: Engine halted due to an unhandled script exception, memory limit, or instruction budget limit.
+- **`VMState.DISPOSED`**: Terminal state following `engine.dispose()`. All internal scopes and instance resources are freed.
+
+### Host API & State Management
+- **State Property**: Query `engine.state` (returns `VMState`).
+- **State Guards**: Executing code on a `DISPOSED` engine throws an explicit exception (`"Cannot execute on disposed Haxiom engine instance"`).
+- **Resetting Engine State**: `engine.reset()` clears halted error flags and resets `engine.state` to `UNINITIALIZED`. Note that calling `reset()` on a `DISPOSED` engine is a safe no-op (`DISPOSED` remains terminal).
+- **Auto-Reset Re-Evaluation**: Calling `engine.interpret(newScript)` on a `HALTED` engine automatically resets state to `UNINITIALIZED` prior to executing the new script.
