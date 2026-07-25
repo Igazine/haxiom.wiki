@@ -262,35 +262,35 @@ Block comments begin with `/*` and end with `*/`. They can span across multiple 
 
 ## 8. Preprocessor & Compiler Conditionals
 
-### Strict Sandbox Restriction
-To prevent target-specific dependencies from leaking into guest scripts (which would break their cross-target compatibility), guest scripts are restricted to using only `"haxiom_script"` and `"haxiom.script"` compiler conditionals (along with logical operations like `!`, `&&`, and `||`). 
+### Host & Target Preprocessor Conditionals
+Haxiom supports compile-time conditional directives (`#if`, `#elseif`, `#else`, `#end`) using standard Haxe compiler default target flags (`sys`, `js`, `cpp`, `mac`, `windows`, `linux`, `debug`, `haxiom`) along with dynamic host-defined flags.
 
-Any attempt to use target-specific or custom compiler conditionals (such as `#if openfl`, `#if debug`, or `#if js`) inside a guest script will trigger a compile-time `CompileException` with the exact line and column location of the offending directive.
+### Host Dynamic Defines
+Hosts can define custom preprocessor flags per engine instance using `haxiom.setDefine("name", true)`:
 
-### Valid Conditions
-* **`#if haxiom_script`**: Evaluates to `true` (standard flag indicating Haxiom execution context).
-* **`#if haxiom.script`**: Evaluates to `true` (provided for backward compatibility).
-* **`#if !haxiom_script`**: Evaluates to `false` (commonly used to hide dummy classes/mocks from the Haxiom interpreter that are only needed for the IDE/Language Server).
-
-#### Example:
 ```haxe
-#if !haxiom_script
-// Expose mock context to local Haxe Language Server
-class ScriptContext {
-    public static var container:Dynamic;
-}
-#end
+var haxiom = new Haxiom();
+haxiom.setDefine("my_feature", true);
+haxiom.setDefine("version.pro", true);
+```
 
+Guest script conditional compilation:
+```haxe
 class Demo {
     static public function main() {
-        #if haxiom_script
-        trace("Executing inside Haxiom!");
+        #if my_feature
+        trace("My feature is enabled!");
+        #elseif version.pro
+        trace("Running Pro version!");
         #else
-        trace("Executing natively!");
+        trace("Default fallback");
         #end
     }
 }
 ```
+
+### Identifier Path Validation
+Preprocessor flag names must be valid identifier paths matching `[a-zA-Z_][a-zA-Z0-9_.]*`. Malformed flag names trigger compile-time errors.
 
 ---
 

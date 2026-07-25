@@ -1,10 +1,10 @@
 # Getting Started & IDE Integration
 
-Setup instructions, IDE-friendly host interop (`extern` declarations & `#if !haxiom_script`), entry points (`main()`), static scoping, instance reusability, and calling script methods from host code.
+Setup instructions, IDE-friendly host interop (`extern` declarations & LSP integration), entry points (`main()`), static scoping, instance reusability, and calling script methods from host code.
 
 ## Table of Contents
 
-- [1. IDE-Friendly Host Interop (`extern` declarations & `#if !haxiom_script`)](#1-ide-friendly-host-interop-extern-declarations--if-haxiom_script)
+- [1. IDE-Friendly Host Interop (`extern` declarations)](#1-ide-friendly-host-interop-extern-declarations)
 - [2. Automatic Entry Point Execution (`main()`)](#2-automatic-entry-point-execution-main)
 - [3. Implicit Static Scoping inside Static Methods](#3-implicit-static-scoping-inside-static-methods)
 - [4. Sequential Execution vs Clean Slate (Instance Reusability)](#4-sequential-execution-vs-clean-slate-instance-reusability)
@@ -12,15 +12,13 @@ Setup instructions, IDE-friendly host interop (`extern` declarations & `#if !hax
 
 ---
 
-## 1. IDE-Friendly Host Interop (`extern` declarations & `#if !haxiom_script`)
+## 1. IDE-Friendly Host Interop (`extern` declarations)
 
 ### The Challenge
 When scripts live outside the host's classpath or reference host-provided APIs, referencing undeclared symbols directly produces compilation errors and red squiggles in IDEs and the Haxe Language Server (LSP).
 
-### The Solutions
-
-#### Approach 1: Native `extern` Surface Declarations (Recommended)
-Declare `extern class` or `extern` static methods directly inside guest scripts. Extern declarations provide 100% native IDE autocompletion and type checking without generating VM bytecode or needing preprocessor conditionals:
+### Native `extern` Surface Declarations (Recommended)
+Declare `extern class` or `extern` static methods directly inside guest scripts. `extern` declarations provide 100% native IDE autocompletion and type checking without generating VM bytecode or needing preprocessor conditionals:
 
 ```haxe
 extern class HostRenderer {
@@ -34,29 +32,11 @@ class Demo {
 }
 ```
 
-#### Approach 2: Preprocessor Dummy Scopes (`#if !haxiom_script`)
-Use Haxiom's runtime preprocessor flag `haxiom_script` to hide dummy declarations from the runtime interpreter while exposing them to the local IDE compilation context:
-
-```haxe
-#if !haxiom_script
-class ScriptContext {
-    public static var container:Dynamic;
-}
-#end
-
-class Demo {
-    static public function main() {
-        trace("Main container: " + ScriptContext.container);
-    }
-}
-```
-
 #### Host Code:
 ```haxe
 var haxiom = new Haxiom();
-// Expose the container as a field of the global 'ScriptContext' object
-haxiom.setGlobal("ScriptContext", {
-    container: myVisualContainer
+haxiom.registerStaticField("HostRenderer", "render", (id:Int, x:Float, y:Float) -> {
+    trace('Rendering $id at ($x, $y)');
 });
 haxiom.interpret(scriptContent);
 ```

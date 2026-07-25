@@ -49,10 +49,10 @@ Comprehensive guide to Haxiom's dual-engine architecture (AST Interpreter vs. HX
 - 3. LZ4 Bytecode Compression & HXBC Inspector CLI
 
 ### [Getting Started & IDE Integration](02-Getting-Started-and-IDE-Setup)
-Setup instructions, IDE-friendly host interop (`extern` declarations & `#if !haxiom_script`), entry points (`main()`), static scoping, instance reusability, and calling script methods from host code.
+Setup instructions, IDE-friendly host interop (`extern` declarations & LSP integration), entry points (`main()`), static scoping, instance reusability, and calling script methods from host code.
 
 **Topics Covered**:
-- 1. IDE-Friendly Host Interop (`extern` declarations & `#if !haxiom_script`)
+- 1. IDE-Friendly Host Interop (`extern` declarations)
 - 2. Automatic Entry Point Execution (`main()`)
 - 3. Implicit Static Scoping inside Static Methods
 - 4. Sequential Execution vs Clean Slate (Instance Reusability)
@@ -158,7 +158,7 @@ Essential guidelines, safety patterns, error-handling callbacks, proxy wrapping,
 - 3. Avoid Abstract Types, Generic Constraints, and Complex Metaprogramming in Guest Scripts
 - 4. Set Hard Limits for Memory and Instruction Execution Budgets
 - 5. Explicitly Dispose Engines (`engine.dispose()`) to Prevent Memory & Fiber Leaks
-- 6. Use `#if !haxiom_script` Dummy Scopes for IDE Auto-Complete
+- 6. Use `extern` Declarations for Clean IDE Auto-Complete
 - 7. Treat Haxiom Scripts as Modular Extensions, Not Application Runtimes
 - 8. Thread Safety & Multi-Threaded Execution Guidelines
 

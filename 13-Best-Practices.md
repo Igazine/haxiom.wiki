@@ -96,11 +96,11 @@ engine.dispose();
 
 ---
 
-## 6. IDE & Language Server (LSP) Autocomplete: `extern` Declarations vs. `#if !haxiom_script`
+## 6. IDE & Language Server (LSP) Autocomplete: `extern` Declarations
 
-To enable full Haxe Language Server (LSP) autocomplete, inline hover docs, and type-checking in VS Code without red squiggles, Haxiom supports two clean approaches:
+To enable full Haxe Language Server (LSP) autocomplete, inline hover docs, and type-checking in VS Code without red squiggles, use `extern` class declarations:
 
-### Approach A: Native `extern` Surface Declarations (Recommended)
+### Native `extern` Surface Declarations (Recommended)
 
 Haxiom natively supports `extern class` and `extern` class member declarations. Externs produce **zero bytecode instructions** at runtime while providing the Haxe Language Server with complete type signatures for autocompletion:
 
@@ -115,25 +115,6 @@ class MainScript {
     static public function main():Void {
         // Full autocompletion, hover docs, and type checking in your IDE!
         HostRenderer.render(101, 12.5, 45.0);
-    }
-}
-```
-
-### Approach B: `#if !haxiom_script` Preprocessor Dummy Scopes
-
-For host-injected globals or context objects, use `#if !haxiom_script` to hide dummy declarations from runtime evaluation while exposing them to the local Haxe Language Server:
-
-```haxe
-#if !haxiom_script
-// Dummy mock context for local IDE Language Server
-class ScriptContext {
-    public static var container:Dynamic;
-}
-#end
-
-class MainScript {
-    static public function main() {
-        trace("Container: " + ScriptContext.container);
     }
 }
 ```
