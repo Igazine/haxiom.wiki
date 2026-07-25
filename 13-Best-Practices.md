@@ -9,7 +9,7 @@ This page summarizes core best practices, architectural patterns, and security g
 - [3. Avoid Abstract Types, Generic Constraints, and Complex Metaprogramming in Guest Scripts](#3-avoid-abstract-types-generic-constraints-and-complex-metaprogramming-in-guest-scripts)
 - [4. Set Hard Limits for Memory and Instruction Execution Budgets](#4-set-hard-limits-for-memory-and-instruction-execution-budgets)
 - [5. Explicitly Dispose Engines (`engine.dispose()`) to Prevent Memory & Fiber Leaks](#5-explicitly-dispose-engines-enginedispose-to-prevent-memory--fiber-leaks)
-- [6. IDE & Language Server (LSP) Autocomplete: `extern` Declarations vs. `#if !haxiom_script`](#6-ide--language-server-lsp-autocomplete-extern-declarations-vs-if-haxiom_script)
+- [6. IDE & Language Server (LSP) Autocomplete: `extern` Declarations vs. `#if !haxiom_script`](#6-ide--language-server-lsp-autocomplete-extern-declarations)
 - [7. Treat Haxiom Scripts as Modular Extensions, Not Application Runtimes](#7-treat-haxiom-scripts-as-modular-extensions-not-application-runtimes)
 - [8. Thread Safety & Multi-Threaded Execution Guidelines](#8-thread-safety--multi-threaded-execution-guidelines)
 
