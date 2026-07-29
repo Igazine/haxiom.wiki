@@ -162,3 +162,13 @@ Essential guidelines, safety patterns, error-handling callbacks, proxy wrapping,
 - 7. Treat Haxiom Scripts as Modular Extensions, Not Application Runtimes
 - 8. Thread Safety & Multi-Threaded Execution Guidelines
 
+### [Developer Preview Support & Test Matrix](14-Developer-Preview-Support-and-Test-Matrix)
+Current developer-preview support contract, active target matrix, release gates, regression sample policy, and byte resource persistence expectations.
+
+**Topics Covered**:
+- 1. Supported CPP, JavaScript, and Neko preview targets
+- 2. Supported execution, bytecode, embedded resource, interop, sandbox, async, and DCE workflows
+- 3. Stability boundaries for AST internals, HXBC format, optimizer internals, and target parity
+- 4. Runtime instance isolation rule
+- 5. Current `.hxml` test gates and regression sample policy
+- 6. Binary resource handling expectations
