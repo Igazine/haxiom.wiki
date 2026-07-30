@@ -230,13 +230,12 @@ std.customHelper = function(x:Int) {
 Haxiom supports embedding static binary files (images, audio, configuration files, text assets) directly into compiled script bytecode using `@:haxiom.resource('./relative/path.ext')`.
 
 > [!IMPORTANT]
-> **Compile-Time CLI Feature Only**: `@:haxiom.resource` is **strictly a compile-time feature handled exclusively by the CLI Bytecode Compiler (`haxelib run haxiom bc`)**. 
-> During Ahead-of-Time (AOT) bytecode compilation, the CLI tool reads the referenced file from disk and packs its binary bytes directly into the compiled bytecode payload (`.hxbc` / byte buffer).
+> **Compile-Time Embedding**: `@:haxiom.resource` is resolved while producing an AST or bytecode payload. The CLI Bytecode Compiler (`haxelib run haxiom bc`) installs its own filesystem-backed resource provider and packs the resolved bytes into the compiled `.hxbc` payload. The engine itself performs no filesystem access.
 
 ### What Happens in Runtime-Parsed Scripts (`haxiom.interpret()`)?
-If a script containing `@:haxiom.resource` is evaluated dynamically at runtime via `haxiom.interpret()` or direct AST mode **without prior AOT compilation via the CLI**:
+If a script containing `@:haxiom.resource` is compiled dynamically through `haxiom.interpret()`, `compileToASTBytes()`, or `compileToBytecodeBytes()`:
 - **Zero Host Filesystem Access**: To preserve strict host sandboxing and security, Haxiom's runtime interpreter/VM does **not** read files from the host's physical disk at runtime.
-- **Resource Evaluates to `null`**: The `@:haxiom.resource` annotation is skipped/ignored at runtime by the interpreter. The resource variable will evaluate to **`null`** (or throw an uninitialized variable error if accessed directly), **unless** the host application explicitly provided the resource data programmatically beforehand using `haxiom.addResource()` or `haxiom.setResourceProvider()`.
+- **Explicit Host Provisioning**: The host must provide the bytes using `haxiom.addResource()`, `haxiom.setResourceProvider()`, or a compile-time `haxe.Resource`. An unresolved resource produces a compile error.
 
 ---
 
@@ -286,7 +285,8 @@ When `@:haxiom.resource('./path.ext')` is evaluated, Haxiom resolves the asset i
 1. Registered in-memory virtual resources (`haxiom.addResource`).
 2. Custom host resource provider callback (`haxiom.setResourceProvider`).
 3. Standard `haxe.Resource.getBytes(path)`.
-4. Reflective disk filesystem loading (on targets/environments where native filesystem access is present).
+
+The engine does not fall back to disk, networking, or another system API. System-facing hosts and tools may implement those policies inside their resource provider callback.
 
 ### Bytecode Inspection & Auditing
 Host application developers can inspect all embedded resources (including path keys and size in bytes) before execution via `Haxiom.inspectBytecode()` or `haxelib run haxiom inspect --json`:

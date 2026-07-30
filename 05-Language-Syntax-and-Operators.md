@@ -262,16 +262,17 @@ Block comments begin with `/*` and end with `*/`. They can span across multiple 
 
 ## 8. Preprocessor & Compiler Conditionals
 
-### Host & Target Preprocessor Conditionals
-Haxiom supports compile-time conditional directives (`#if`, `#elseif`, `#else`, `#end`) using standard Haxe compiler default target flags (`sys`, `js`, `cpp`, `mac`, `windows`, `linux`, `debug`, `haxiom`) along with dynamic host-defined flags.
+### Host-Defined Preprocessor Conditionals
+Haxiom supports compile-time conditional directives (`#if`, `#elseif`, `#else`, `#end`). The target-neutral `haxiom` flag is defined automatically. Host target flags such as `sys`, `js`, `cpp`, `mac`, `windows`, `linux`, and `debug` are not inferred from the target that compiled the engine, so the same guest source behaves consistently across Haxe targets.
 
 ### Host Dynamic Defines
-Hosts can define custom preprocessor flags per engine instance using `haxiom.setDefine("name", true)`:
+Hosts can define custom or target-style preprocessor flags per engine instance using `haxiom.setDefine("name", true)`:
 
 ```haxe
 var haxiom = new Haxiom();
 haxiom.setDefine("my_feature", true);
 haxiom.setDefine("version.pro", true);
+haxiom.setDefine("js", true); // Only when the guest configuration intentionally targets JS
 ```
 
 Guest script conditional compilation:
