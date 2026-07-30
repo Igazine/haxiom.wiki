@@ -26,7 +26,7 @@ However, loading scripts into a *single* `Haxiom` instance causes immediate conf
 Haxiom resolves type declarations by checking the active execution scope for shadowing/redefinition of core or native Haxe types (e.g., custom `String` or custom `List`) before executing primitive checks. This ensures that any redefined type compiles, assigns, and type-checks against its local definition, while standard literals (like string literals `""`) continue to resolve to native host types correctly.
 
 #### 2. Host-Driven Sandboxed Namespace Loading
-By passing the optional `customPackage` string parameter to `compile` or `interpret`, the host application enforces script isolation inside a single Haxiom instance:
+By passing `packageName` in the per-call `ScriptContext`, the host application enforces script isolation inside a single Haxiom instance:
 * **Validation**: The injected namespace must only contain alphanumeric characters, underscores, and dots, and start with a letter/underscore.
 * **Compilation**: If the script has no package declaration, Haxiom automatically compiles it into the injected package namespace (e.g. `plugin_a`).
 * **Conflict Resolution**: Since different scripts are compiled into isolated namespaces (`plugin_a.Main` vs. `plugin_b.Main`), they never collide.
@@ -38,10 +38,10 @@ var engine = new Haxiom();
 engine.useVM = true;
 
 // Load script A (defines class Main) in namespace "plugin_a"
-engine.interpret(scriptCodeA, null, false, "plugin_a");
+engine.interpret(scriptCodeA, new ScriptContext(null, null, "plugin_a"));
 
 // Load script B (defines class Main) in namespace "plugin_b"
-engine.interpret(scriptCodeB, null, false, "plugin_b");
+engine.interpret(scriptCodeB, new ScriptContext(null, null, "plugin_b"));
 
 // Instantiate both at runtime
 var instA:Dynamic = engine.interpret("new plugin_a.Main();");

@@ -38,7 +38,7 @@ var haxiom = new Haxiom();
 haxiom.registerStaticField("HostRenderer", "render", (id:Int, x:Float, y:Float) -> {
     trace('Rendering $id at ($x, $y)');
 });
-haxiom.interpret(scriptContent);
+haxiom.interpret(scriptContent, new ScriptContext("Demo", "embedded/Demo.hx"));
 ```
 
 ### IDE and LSP Autocomplete Setup Guidelines
@@ -59,7 +59,7 @@ To ensure a seamless development experience for guest scripts (including autocom
 Haxe scripts in Haxiom traditionally execute as flat files with top-level expressions. However, standard Haxe requires all code to reside within a class, starting with a `static public function main()`. Flat code outside of class blocks causes standard Haxe parsers to flag syntax errors.
 
 ### The Solution
-Write the script as a valid standard Haxe file defining a class with a static `main()` method. At parse time, Haxiom's preprocessor (`appendMainCallIfPresent`) detects the class, checks if it defines a static `main()`, and automatically appends a call to `mainClass.main()` to the compiled AST block if no call was explicitly written.
+Write the script as a valid standard Haxe module and pass its logical module name through `ScriptContext`. Haxiom automatically executes `public static function main()` only when the class name exactly matches `ScriptContext.name`. Other classes in the same source are registered without executing their `main()` methods.
 
 #### Valid Script Format:
 ```haxe
@@ -69,6 +69,15 @@ class MyScript {
     }
 }
 ```
+
+```haxe
+engine.interpret(source, new ScriptContext("MyScript", "embedded/MyScript.hx"));
+```
+
+`sourceLabel` is optional and only controls diagnostics. If it is omitted,
+errors and stack traces use `name`. If no context or no `name` is supplied,
+the source is treated as an unnamed snippet and no `main()` is called
+automatically.
 
 ---
 
@@ -132,8 +141,8 @@ Instantiate a new `Haxiom` object every time you run a script when:
 
 ### `Haxiom.interpret()` vs `Haxiom.execute()`
 
-* **`interpret(source:String, ?onDone:T->Void)`**: Compiles, parses, preprocesses, and evaluates a raw script string from scratch. It is the main entry point for running a source code string.
-* **`execute(ast:haxiom.AST.Expr)`**: Executes a pre-compiled Haxiom AST (`haxiom.AST.Expr`) directly (either by evaluating the nodes recursively or compiling them to VM bytecode chunks). It is called internally by `interpret()`.
+* **`interpret(source:String, ?context:ScriptContext, ?onDone:T->Void)`**: Compiles, parses, preprocesses, and evaluates a raw script string using immutable per-call identity and compilation settings.
+* **`execute(ast:haxiom.AST.Expr, ?context:ScriptContext)`**: Executes a pre-compiled Haxiom AST (`haxiom.AST.Expr`) directly.
 
 ### Invoking Script Methods from Haxe Code
 

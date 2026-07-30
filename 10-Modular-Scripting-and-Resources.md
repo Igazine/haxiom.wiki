@@ -23,8 +23,8 @@ var engine = new Haxiom();
 engine.interpret(moduleASource); // Registers class 'A'
 engine.interpret(moduleBSource); // Registers class 'B'
 
-engine.currentFilename = "Main.hx";
-engine.interpret(mainSource); // Main can use 'A' and 'B' directly
+engine.interpret(mainSource, new ScriptContext("Main", "embedded/Main.hx"));
+// Main can use 'A' and 'B' directly, and only Main.main() is auto-executed
 ```
 
 ### Option 2: Automatic Lazy Loading (`moduleResolver`)
@@ -148,7 +148,7 @@ haxiom.importWhitelist = ["interfaces.*"];
 
 // 1. Load the class definition into the engine
 var source = sys.io.File.getContent("plugin/MyPlugin.hx");
-haxiom.interpret(source);
+haxiom.interpret(source, new ScriptContext("MyPlugin", "plugin/MyPlugin.hx"));
 
 // 2. Instantiate and cast to the interface type
 var plugin:IPlugin = haxiom.construct("plugin.MyPlugin");
