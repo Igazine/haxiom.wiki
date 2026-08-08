@@ -30,6 +30,7 @@ The following workflows are expected to work on the active targets:
 - HXBC bytecode persistence through `compileToBytecodeBytes()` and `executeBytecodeBytes()`.
 - HXBC compression through the `compress` argument and the bytecode CLI `-c` option.
 - Bytecode inspection through `Haxiom.inspectBytecode()` and `haxelib run haxiom inspect`.
+- Rejection of malformed or oversized persisted AST and HXBC input before execution.
 - Embedded script resources through `@:haxiom.resource`, including binary `Bytes` payloads.
 - Host interop through globals, exposed values, exposed classes, extern declarations, and macro-based package exposure.
 - Sandbox-oriented behavior covered by the current tests: blocked host access, instruction limits, memory limits, caller identification, and namespace halting.
@@ -77,10 +78,13 @@ The current release gates are `.hxml` based:
 
 | Gate | Purpose |
 | --- | --- |
+| `haxe test_release.hxml` | Sequential aggregate for the developer-preview release bar. |
 | `haxe build.hxml` | Fast local sanity gate using the failure-isolation suite on the interpreter target. |
 | `haxe test_full.hxml` | Full interpreter gate plus bytecode CLI smoke tests. |
 | `haxe test_platforms.hxml` | Active CPP, JavaScript, and Neko platform gate. |
 | `haxe test_cli.hxml` | Bytecode CLI compile, inspect, and compressed bytecode smoke test. |
+
+Persisted loaders default to a 64 MiB encoded/decoded size limit through `maxPersistedBytes`. Portable AST JSON additionally defaults to a nesting limit of 512 through `maxPersistedDepth`. Both limits are instance-based and can be set to `0` for explicitly trusted unlimited input.
 
 A developer-preview build should pass all active gates without intentionally commented-out tests or temporary try/catch wrappers that mask failing internal tests.
 

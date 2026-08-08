@@ -102,6 +102,8 @@ haxiom.maxMemory = 500000; // Limit execution to 500,000 logical allocation unit
   `Runtime Error: Memory limit exceeded (500000 units)`
 * **Disabling the Watchdog**: Set `maxMemory` to `0` (the default value) to run scripts with no logical memory checks (subject only to the host's platform-native heap memory constraints).
 
+Persisted input is bounded separately from runtime allocations. `maxPersistedBytes` defaults to 64 MiB for encoded and decoded AST/HXBC payloads, while `maxPersistedDepth` defaults to 512 levels for portable AST JSON. These per-engine limits reject oversized allocations and deeply nested AST input before execution. Set either value to `0` only when unlimited trusted input is required.
+
 ### Logical vs. Physical Memory Safety (FFI / Native Allocations)
 It is important to distinguish between **logical allocation units** inside Haxiom guest scripts and **physical RAM footprints** allocated on the Host side via the Foreign Function Interface (FFI).
 * **Guest Script Allocations**: Direct script allocations (such as an array containing 2.6 million elements) are fully tracked by Haxiom and will trigger the memory watchdog limit immediately during construction.

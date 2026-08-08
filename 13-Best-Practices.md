@@ -77,6 +77,8 @@ When executing user-authored or untrusted scripts, always enforce execution budg
 var engine = new Haxiom();
 engine.maxInstructions = 1000000; // Limit execution to 1,000,000 instructions
 engine.maxMemory = 500000;         // Limit memory to 500,000 logical allocation units
+engine.maxPersistedBytes = 16 * 1024 * 1024; // Limit encoded and decoded AST/HXBC data
+engine.maxPersistedDepth = 256;     // Limit portable AST JSON nesting
 ```
 
 ---
