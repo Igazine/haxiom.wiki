@@ -31,7 +31,7 @@ engine.onRuntimeError = function(e:ScriptException) {
 ```
 
 * **Silent Suppression**: Registering these callbacks automatically suppresses throws, returning `null` from `compile()` or `interpret()` instead of throwing exceptions and crashing the host process.
-* **Fault-Tolerant Halting**: When an execution exception triggers `onRuntimeError` inside a sandboxed namespace (e.g. `plugin_a`), the engine automatically halts that package namespace. Any subsequent calls targeting functions or classes inside `plugin_a` are immediately blocked and return `null` safely.
+* **Fault-Tolerant Halting**: When an execution exception triggers `onRuntimeError` inside a package namespace (e.g. `plugin_a`), the engine automatically halts that namespace. Any subsequent calls targeting functions or classes inside `plugin_a` are immediately blocked and return `null` safely. This contains failures but does not make package namespaces security boundaries.
 
 ---
 

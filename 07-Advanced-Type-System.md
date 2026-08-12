@@ -17,20 +17,21 @@ Scope-aware namespacing, wildcard imports (`import package.*;`), `enum abstract`
 ## 1. Host-Driven Dynamic Namespacing & Scope-Aware Shadowing
 
 ### The Challenge
-In host applications running dynamic third-party plugins (such as games loading player mods), loading multiple script files on separate `Haxiom` instances avoids class name collisions but introduces a massive memory footprint and makes event broadcasting complex.
-However, loading scripts into a *single* `Haxiom` instance causes immediate conflicts if two developers define the same class name (e.g. `class Main`). Furthermore, standard Haxe permits shadowing core/exposed types, but hardcoded type check constraints in Haxiom bypass scope checks for primitive names.
+Host applications may need several cooperating script modules in one `Haxiom` instance. Without separate package namespaces, two modules defining the same class name (e.g. `class Main`) would conflict. Furthermore, standard Haxe permits shadowing core/exposed types, but hardcoded type check constraints in Haxiom bypass scope checks for primitive names.
 
 ### The Solution
 
 #### 1. Scope-Aware Type Shadowing
 Haxiom resolves type declarations by checking the active execution scope for shadowing/redefinition of core or native Haxe types (e.g., custom `String` or custom `List`) before executing primitive checks. This ensures that any redefined type compiles, assigns, and type-checks against its local definition, while standard literals (like string literals `""`) continue to resolve to native host types correctly.
 
-#### 2. Host-Driven Sandboxed Namespace Loading
-By passing `packageName` in the per-call `ScriptContext`, the host application enforces script isolation inside a single Haxiom instance:
+#### 2. Host-Driven Shared Module Context
+By passing `packageName` in the per-call `ScriptContext`, the host application can load cooperating modules under distinct package names inside a single Haxiom instance:
 * **Validation**: The injected namespace must only contain alphanumeric characters, underscores, and dots, and start with a letter/underscore.
 * **Compilation**: If the script has no package declaration, Haxiom automatically compiles it into the injected package namespace (e.g. `plugin_a`).
-* **Conflict Resolution**: Since different scripts are compiled into isolated namespaces (`plugin_a.Main` vs. `plugin_b.Main`), they never collide.
+* **Conflict Resolution**: Since different scripts are compiled into distinct namespaces (`plugin_a.Main` vs. `plugin_b.Main`), their class names do not collide.
 * **Developer Experience**: Script developers write clean, package-free code as if it were in the global namespace. Relative type resolution maps class dependencies automatically.
+
+Modules loaded into the same `Haxiom` instance share an execution context and can address each other by fully qualified name. Package namespaces are not security boundaries. Use an independent `Haxiom` instance for every plugin or script that requires complete runtime separation.
 
 #### Example Host Implementation:
 ```haxe
