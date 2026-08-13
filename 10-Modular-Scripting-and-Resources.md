@@ -173,14 +173,14 @@ You can invoke the `construct` macro in two ways:
    ```
 2. **Explicit via macro argument**:
    ```haxe
-   var plugin = haxiom.construct(IPlugin, "PluginClassName");
+   var plugin = haxiom.construct("PluginClassName", IPlugin);
    ```
    *The explicit syntax is useful when the variable is declared dynamically, or when compile-time verification is preferred even when the guest script file is not present during host compilation.*
 
 #### Multi-level Package Paths
 Haxiom has native, full support for guest classes declared within nested package structures. Dotted package paths (e.g., `"my.package.Plugin"`) are recursively registered in the engine's globals tree and successfully resolved at runtime during instantiation.
 ```haxe
-var plugin = haxiom.construct(IPlugin, "my.package.Plugin");
+var plugin = haxiom.construct("my.package.Plugin", IPlugin);
 ```
 
 ---
