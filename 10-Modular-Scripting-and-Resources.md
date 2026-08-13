@@ -108,7 +108,7 @@ At compile-time:
 * It gathers all member methods, variables, and properties from the target interface and its extended parents.
 * It dynamically defines and injects a typed proxy wrapper class (within the `haxiom.proxies` package namespace) that implements the target interface, delegating all operations back to the engine's runtime environment.
 
-At runtime, `construct()` resolves the named guest class directly, verifies that it explicitly implements the requested host interface, and validates its public method/property contract before running its constructor. Incompatible guest classes fail immediately at `construct()` rather than on the first delegated method call. The class name is parsed as a type path and is never concatenated into executable guest source.
+At runtime, `construct()` resolves the named guest class directly, verifies that it explicitly implements the requested host interface, and validates its public method/property contract before running its constructor. Interface identity is fully qualified: a guest-defined interface with the same short name, or even a guest declaration that attempts to occupy the host interface's fully-qualified path, is rejected. Incompatible guest classes fail immediately at `construct()` rather than on the first delegated method call. The class name is parsed as a type path and is never concatenated into executable guest source.
 
 #### 1. Define the Shared Interface (on the Host):
 ```haxe
@@ -187,7 +187,15 @@ Generic host interfaces are not currently supported and are rejected at host com
 
 Guest classes used with `construct()` must currently provide a zero-argument constructor. Classes requiring constructor arguments are rejected before instantiation.
 
-Primitive and core values can cross this proxy boundary directly. Guest objects returned from interface methods are not automatically adapted to additional host interfaces; explicitly design such boundaries around supported values or add a separate typed adaptation step.
+Typed proxy calls enforce a conversion boundary in both directions:
+
+* `Bool`, `Int`, `Float`, and `String` cross as values.
+* `haxe.io.Bytes`, arrays, and anonymous structures are recursively validated and copied. Guest mutation therefore cannot silently mutate the host's original container or byte buffer, and the host cannot retain a guest-owned mutable container by accident.
+* `Dynamic` accepts only a recursive graph composed of supported primitive values, bytes, arrays, anonymous structures, and exact `HostRef` handles.
+* An exact `haxiom.HostRef<T>` crosses as an opaque handle. Native objects must not be smuggled through `Dynamic`; wrap them in `HostRef` explicitly.
+* Raw guest instances, functions, native class instances, and unsupported enum or abstract values are rejected with a path-specific boundary error. Host interface declarations using unsupported boundary types are rejected at host compile time.
+
+Guest objects returned from interface methods are not automatically adapted to additional host interfaces. Model such results as supported value structures or add a separate typed adaptation step. If guest code needs to call methods on an allowed boundary type such as `haxe.io.Bytes`, the host must still expose those methods through the normal FFI sandbox; boundary support does not bypass `importWhitelist`, class exposure, or field-access filters.
 
 #### Multi-level Package Paths
 Haxiom has native, full support for guest classes declared within nested package structures. Dotted package paths (e.g., `"my.package.Plugin"`) are recursively registered in the engine's globals tree and successfully resolved at runtime during instantiation.
