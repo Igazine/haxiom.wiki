@@ -104,9 +104,11 @@ On strongly-typed targets (such as C++ for native desktop/mobile apps, or HashLi
 Haxiom provides an automated, macro-based proxy generator via the `haxiom.construct` API. 
 
 At compile-time:
-* The macro (`construct`) inspects the expected interface type (either from the first argument or inferred from the host variable's type).
+* The macro (`construct`) inspects the expected interface type, normally inferred from the host variable's type or supplied as an optional second argument.
 * It gathers all member methods, variables, and properties from the target interface and its extended parents.
 * It dynamically defines and injects a typed proxy wrapper class (within the `haxiom.proxies` package namespace) that implements the target interface, delegating all operations back to the engine's runtime environment.
+
+At runtime, `construct()` resolves the named guest class directly, verifies that it explicitly implements the requested host interface, and validates its public method/property contract before running its constructor. Incompatible guest classes fail immediately at `construct()` rather than on the first delegated method call. The class name is parsed as a type path and is never concatenated into executable guest source.
 
 #### 1. Define the Shared Interface (on the Host):
 ```haxe
@@ -150,7 +152,7 @@ haxiom.importWhitelist = ["interfaces.*"];
 var source = sys.io.File.getContent("plugin/MyPlugin.hx");
 haxiom.interpret(source, new ScriptContext("MyPlugin", "plugin/MyPlugin.hx"));
 
-// 2. Instantiate and cast to the interface type
+// 2. Validate, instantiate, and adapt to the interface type
 var plugin:IPlugin = haxiom.construct("plugin.MyPlugin");
 plugin.doSomething();
 trace(plugin.calc(10, 20)); // Outputs: 30
@@ -175,7 +177,17 @@ You can invoke the `construct` macro in two ways:
    ```haxe
    var plugin = haxiom.construct("PluginClassName", IPlugin);
    ```
-   *The explicit syntax is useful when the variable is declared dynamically, or when compile-time verification is preferred even when the guest script file is not present during host compilation.*
+   *The explicit syntax is useful when the surrounding expression does not provide an expected interface type.*
+
+`construct()` supports host-defined interfaces only. A guest class is represented internally by `HaxiomInstance`, so it cannot be cast to or returned as a native host class. The generated object is a native proxy implementing the host interface.
+
+Host interface fields must use delegating property accessors such as `var name(get, never):String` or `var enabled(get, set):Bool`. Plain `var` and `default,null` fields require physical storage in the native object and therefore cannot transparently represent guest state; `construct()` rejects these declarations at host compile time.
+
+Generic host interfaces are not currently supported and are rejected at host compile time rather than generating an unsafe proxy.
+
+Guest classes used with `construct()` must currently provide a zero-argument constructor. Classes requiring constructor arguments are rejected before instantiation.
+
+Primitive and core values can cross this proxy boundary directly. Guest objects returned from interface methods are not automatically adapted to additional host interfaces; explicitly design such boundaries around supported values or add a separate typed adaptation step.
 
 #### Multi-level Package Paths
 Haxiom has native, full support for guest classes declared within nested package structures. Dotted package paths (e.g., `"my.package.Plugin"`) are recursively registered in the engine's globals tree and successfully resolved at runtime during instantiation.
