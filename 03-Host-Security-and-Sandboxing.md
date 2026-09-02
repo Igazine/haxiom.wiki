@@ -218,13 +218,15 @@ When passing host objects or display containers to guest scripts, scripts might 
 #### Key Mechanics:
 - **Instance-Scoped**: `setFieldAccessFilter` applies specifically to the `Haxiom` engine instance it is registered on.
 - **Target Object Differentiation**: The callback receives `(target:Dynamic, field:String) -> Bool`.
-  - **Guest Script Objects** (classes/structs declared inside guest scripts) are instances of `haxiom.HaxiomInstance`.
+  - **Guest Script Objects** (classes/structs declared inside guest scripts) are instances of `haxiom.HaxiomTypes.HaxiomInstance`.
   - **Host Native Objects** (OpenFL `DisplayObject`, `Stage`, C++/JS native objects) are **not** `HaxiomInstance`.
 
-By checking `Std.isOfType(target, haxiom.HaxiomInstance)`, your filter can allow script-created objects to use fields freely while restricting access only on host native objects:
+`HaxiomInstance` is exposed for runtime identity checks only. Its class descriptor, field storage, generic bindings, and constructors are engine-private and must not be inspected or modified by host applications.
+
+By checking `Std.isOfType(target, HaxiomInstance)`, your filter can allow script-created objects to use fields freely while restricting access only on host native objects:
 
 ```haxe
-import haxiom.HaxiomInstance;
+import haxiom.HaxiomTypes.HaxiomInstance;
 import openfl.display.DisplayObject;
 
 var haxiom = new Haxiom();

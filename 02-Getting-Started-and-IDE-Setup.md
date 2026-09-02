@@ -87,12 +87,14 @@ automatically.
 
 ### The Challenge
 Inside a class's static methods (like `main()`), Haxe permits referencing static class fields and methods directly without prefixing them with the class name (e.g. referencing `ran` instead of `MyScript.ran`).
-When Haxiom evaluates these methods, `currentThis` is set to the class descriptor (`HaxiomClass`) rather than an instance. Assumptions that `currentThis` is always a `HaxiomInstance` will fail lookup, causing static variable reads/writes to fallback to the local method scope or throw exceptions.
+Haxiom distinguishes a static class context from an object instance when resolving unqualified identifiers. This ensures that reads, writes, and method calls target the declaring class instead of falling back to a local scope.
 
 ### The Solution
 Both the AST Interpreter and Bytecode VM handle static scoping rules:
-* **Interpreter (`Interp.hx`)**: In `EIdent` and `EAssign` cases, if `currentThis` is a `HaxiomClass`, check if the target identifier is declared as a static field or static method on that class. If so, read/write/bind to the class's `staticFields` map.
-* **Bytecode VM (`VM.hx`)**: In `OP_GET_VAR` and `OP_SET_VAR` opcodes, if `interp.currentThis` is a `HaxiomClass` object, verify if the symbol is a static member and read/write to `staticFields` instead of falling back to scope variable lookups.
+* **AST Interpreter**: Resolves unqualified static members against the active guest class descriptor.
+* **Bytecode VM**: Performs the equivalent lookup through VM instructions and the engine's private static-member storage.
+
+Guest class descriptors and their storage are internal engine implementation details, not host-side extension APIs.
 
 ---
 
