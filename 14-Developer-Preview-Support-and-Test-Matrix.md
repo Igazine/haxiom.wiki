@@ -1,14 +1,14 @@
-# Developer Preview Support & Test Matrix
+# Haxiom 1.0 Alpha Support & Test Matrix
 
-This page defines what the current Haxiom developer preview is expected to support, which workflows are part of the active release gate, and which areas should still be treated as unstable.
+This page defines what the current Haxiom 1.0 alpha is expected to support, which workflows are part of the active release gate, and which areas should still be treated as unstable.
 
-The intent is practical: a developer-preview build should prove that the advertised engine paths work on the important targets before changes are published.
+The intent is practical: an alpha build should prove that the advertised engine paths work on the important targets before changes are published.
 
 ---
 
 ## Supported Targets
 
-The active developer-preview target matrix is:
+The active alpha target matrix is:
 
 | Target | Status |
 | --- | --- |
@@ -16,7 +16,7 @@ The active developer-preview target matrix is:
 | JavaScript | Primary supported target |
 | Neko | Fast local VM sanity target |
 
-Lua and JVM are not part of the active developer-preview gate. They may compile or run in some states, but they are not release blockers until they are restored to the platform matrix.
+Lua and JVM are not part of the active alpha gate. They may compile or run in some states, but they are not release blockers until they are restored to the platform matrix.
 
 ---
 
@@ -41,7 +41,7 @@ The following workflows are expected to work on the active targets:
 
 ## Stability Boundaries
 
-The following are not stable API promises in this developer preview:
+The following are not stable API promises in this alpha:
 
 - Exact AST object shape and internal enum layout.
 - HXBC binary format compatibility across future preview versions.
@@ -68,7 +68,7 @@ Haxiom runtime state is instance-based by design. Runtime mutable state must not
 
 Static helper or factory functions are acceptable when they return new instances or operate only on arguments. Haxe macros may use static structure where required by macro conventions, because macro execution happens at host compile time rather than inside a running Haxiom engine instance.
 
-This rule exists because Haxiom does not implement thread-safety primitives internally. Separate Haxiom instances must remain isolated from each other.
+Separate Haxiom instances must remain isolated from each other.
 
 ---
 
@@ -78,7 +78,7 @@ The current release gates are `.hxml` based:
 
 | Gate | Purpose |
 | --- | --- |
-| `haxe test_release.hxml` | Sequential aggregate for the developer-preview release bar. |
+| `haxe test_release.hxml` | Sequential aggregate for the 1.0 alpha release bar. |
 | `haxe build.hxml` | Fast local sanity gate using the failure-isolation suite on the interpreter target. |
 | `haxe test_full.hxml` | Full interpreter gate plus bytecode CLI smoke tests. |
 | `haxe test_platforms.hxml` | Active CPP, JavaScript, and Neko platform gate. |
@@ -86,7 +86,7 @@ The current release gates are `.hxml` based:
 
 Persisted loaders default to a 64 MiB encoded/decoded size limit through `maxPersistedBytes`. Portable AST JSON additionally defaults to a nesting limit of 512 through `maxPersistedDepth`. Both limits are instance-based and can be set to `0` for explicitly trusted unlimited input.
 
-A developer-preview build should pass all active gates without intentionally commented-out tests or temporary try/catch wrappers that mask failing internal tests.
+An alpha build should pass all active gates without intentionally commented-out tests or temporary try/catch wrappers that mask failing internal tests.
 
 ---
 
