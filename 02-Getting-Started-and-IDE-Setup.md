@@ -56,7 +56,9 @@ To ensure a seamless development experience for guest scripts (including autocom
 ## 2. Automatic Entry Point Execution (`main()`)
 
 ### The Challenge
-Haxe scripts in Haxiom traditionally execute as flat files with top-level expressions. However, standard Haxe requires all code to reside within a class, starting with a `static public function main()`. Flat code outside of class blocks causes standard Haxe parsers to flag syntax errors.
+Starting with `1.0.0-alpha2`, Haxiom source modules accept only package, import, using, class, interface, enum, abstract, and typedef declarations at the root. Executable statements must be inside class methods. A definitions-only module does not need a `main()` method.
+
+Top-level executable statements produce compiler errors (`onCompilerError` when configured). This restriction also applies to source dependencies and CLI compilation. Existing persisted AST/HXBC programs remain executable; the binary format has not changed. Language examples elsewhere in this wiki that show individual statements are method-body fragments, not complete source modules.
 
 ### The Solution
 Write the script as a valid standard Haxe module and pass its logical module name through `ScriptContext`. Haxiom automatically executes `public static function main()` only when the class name exactly matches `ScriptContext.name`. Other classes in the same source are registered without executing their `main()` methods.
@@ -76,7 +78,7 @@ engine.interpret(source, new ScriptContext("MyScript", "embedded/MyScript.hx"));
 
 `sourceLabel` is optional and only controls diagnostics. If it is omitted,
 errors and stack traces use `name`. If no context or no `name` is supplied,
-the source is treated as an unnamed snippet and no `main()` is called
+the source is treated as an unnamed module and no `main()` is called
 automatically.
 
 ---
@@ -155,9 +157,9 @@ Haxiom automatically wraps guest-defined functions and methods into standard Hax
 
 #### Implementation Workflow:
 1. **Load and Run Definitions**: Run the script's AST/source containing class declarations once. This registers them in the globals but does not execute method bodies.
-2. **Retrieve Closure**: Use `engine.interpret("ClassName.methodName")` to get the bound method closure from the interpreter.
+2. **Retrieve Closure**: Return the method reference from a named entry-point class, as shown below. Bare expression strings are no longer accepted by `interpret()`.
 3. **Invoke Directly**: Cast the closure to `Dynamic` and execute it as a regular Haxe function.
-4. **Instance Methods**: Instantiate the class using `engine.interpret("new ClassName()")` and register the instance via `engine.setGlobal("myInst", inst)` to resolve and extract bound instance closures (e.g. `engine.interpret("myInst.myMethod")`).
+4. **Instance Methods**: Construct the guest object inside a class method, return it to the host, and use `engine.resolveField(instance, "methodName")`. For typed host interfaces, use `engine.construct("GuestClassName")` with an interface-typed destination.
 
 #### Example Integration Code:
 ```haxe
@@ -167,6 +169,7 @@ engine.useVM = true;
 // Load script definitions
 var script = "
     class Calculator {
+        public function new() {}
         static public function multiply(a:Int, b:Int):Int {
             return a * b;
         }
@@ -178,16 +181,23 @@ var script = "
 engine.interpret(script);
 
 // Retrieve and execute static method
-var multiplyFunc:Dynamic = engine.interpret("Calculator.multiply");
+var multiplyFunc:Dynamic = engine.interpret("
+    class ResolveMultiply {
+        static public function main() { return Calculator.multiply; }
+    }
+", new ScriptContext("ResolveMultiply"));
 var result:Int = multiplyFunc(6, 7); 
 trace(result); // Outputs: 42
 
 // Instantiate class and register as a global
-var inst:Dynamic = engine.interpret("new Calculator()");
-engine.setGlobal("myInst", inst);
+var inst:Dynamic = engine.interpret("
+    class CreateCalculator {
+        static public function main() { return new Calculator(); }
+    }
+", new ScriptContext("CreateCalculator"));
 
 // Retrieve and execute instance method
-var boundAddFunc:Dynamic = engine.interpret("myInst.add");
+var boundAddFunc:Dynamic = engine.resolveField(inst, "add");
 var instanceResult:Int = boundAddFunc(15, 25);
 trace(instanceResult); // Outputs: 40
 ```

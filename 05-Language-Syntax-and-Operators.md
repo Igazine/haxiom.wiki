@@ -221,7 +221,7 @@ To align with standard Haxe compiler syntax rules, Haxiom strictly enforces semi
 Semicolons are required to terminate the following constructs:
 * **Declarations**: `package`, `import`, `using`, local variable declarations (`var`, `final`), `typedef`, and class member fields / interface method declarations.
 * **Control Flow Statements**: `return`, `break`, `continue`, `throw`, and `do-while` loops (after the `while(...)` condition).
-* **Expression Statements**: All general expression statements (e.g. function calls, assignments, binary operations) evaluated at the block level or top-level.
+* **Expression Statements**: General expression statements (e.g. function calls, assignments, binary operations) are supported inside method bodies and their nested blocks, not at module root.
 
 ### Semicolon Exemptions
 In line with standard Haxe syntax, semicolons are NOT required or expected in the following contexts:

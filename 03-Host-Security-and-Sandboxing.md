@@ -89,11 +89,15 @@ engine.maxInstructions = 50000;
 
 try {
     engine.interpret("
-        var count = 0;
-        while (true) {
-            count++; // Will exceed 50,000 operations quickly
+        class LoopTest {
+            static public function main() {
+                var count = 0;
+                while (true) {
+                    count++; // Will exceed 50,000 operations quickly
+                }
+            }
         }
-    ");
+    ", new haxiom.ScriptContext("LoopTest"));
 } catch (e:haxiom.ScriptException) {
     trace("Caught infinite loop safeguard: " + e.message);
     // Outputs: Runtime Error: Instruction limit exceeded (50000 ops) at ...

@@ -45,8 +45,16 @@ engine.interpret(scriptCodeA, new ScriptContext(null, null, "plugin_a"));
 engine.interpret(scriptCodeB, new ScriptContext(null, null, "plugin_b"));
 
 // Instantiate both at runtime
-var instA:Dynamic = engine.interpret("new plugin_a.Main();");
-var instB:Dynamic = engine.interpret("new plugin_b.Main();");
+var instA:Dynamic = engine.interpret("
+    class CreateA {
+        static public function main() { return new plugin_a.Main(); }
+    }
+", new ScriptContext("CreateA"));
+var instB:Dynamic = engine.interpret("
+    class CreateB {
+        static public function main() { return new plugin_b.Main(); }
+    }
+", new ScriptContext("CreateB"));
 
 // Call their methods
 var msgA = engine.resolveField(instA, "getMsg")();

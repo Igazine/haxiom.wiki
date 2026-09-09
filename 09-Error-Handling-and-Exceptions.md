@@ -57,11 +57,14 @@ try {
 
 ### 2. Uncaught Script Throws & Host Wrapping
 
-If a script executes a manual `throw` that is **not caught** within the script (or thrown at top-level), Haxiom intercepts the raw thrown value and automatically packages it into a strongly-typed `haxiom.ScriptException`:
+If a script executes a manual `throw` that is **not caught** within the script, Haxiom intercepts the raw thrown value and automatically packages it into a strongly-typed `haxiom.ScriptException`:
 
 ```haxiom
-// Uncaught manual throw at script top-level
-throw { code: 404, message: "Resource Not Found" };
+class Failure {
+    static public function main() {
+        throw { code: 404, message: "Resource Not Found" };
+    }
+}
 ```
 
 #### What the Host Application Receives:
@@ -69,7 +72,7 @@ throw { code: 404, message: "Resource Not Found" };
    The exact original thrown value (String, Int, Anonymous Struct, or Class Instance) is accessible on `scriptException.rawValue`:
    ```haxe
    try {
-       haxiom.interpret("throw { code: 404, message: 'Resource Not Found' };");
+       engine.interpret(source, new haxiom.ScriptContext("Failure"));
    } catch (e:haxiom.ScriptException) {
        var payload:Dynamic = e.rawValue;
        trace("Original code: " + payload.code); // Output: 404
@@ -78,10 +81,8 @@ throw { code: 404, message: "Resource Not Found" };
 2. **Exact Source Location Coordinates & Code Frame**:
    The engine attaches line numbers (`e.line`), column numbers (`e.col`), file name (`e.file`), and a formatted visual code pointer:
    ```
-   Runtime Error: { code: 404, message: Resource Not Found } at script:1:1
-   >> 1 | throw { code: 404, message: "Resource Not Found" };
-        | ^
-       at toplevel (script:1:1)
+   The diagnostic identifies the throw inside Failure.main(), including its
+   source line and column. Exact formatting depends on the execution backend.
    ```
 3. **Guest Call Stack Trace**:
    The exception carries the exact guest call stack leading up to the `throw` statement (`e.callStack`).
