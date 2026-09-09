@@ -42,7 +42,7 @@ Haxiom provides a built-in command line interface to compile, compress, and insp
 
 #### Bytecode Compilation (`bc`)
 ```bash
-haxelib run haxiom bc {input_file} [key] [-c|--compress]
+haxelib run haxiom bc {input_file} [key] [-c|--compress] [--debug]
 ```
 
 * **`{input_file}`**: The full or relative path to the main Haxiom script (`.hx` file).
@@ -50,6 +50,7 @@ haxelib run haxiom bc {input_file} [key] [-c|--compress]
   > [!WARNING]
   > The encryption key is used for basic source protection/obfuscation and is **not cryptographically secure**.
 * **`-c` / `--compress`**: Enables **LZ4 payload compression**, compressing the bytecode payload by up to 60–80% for minimal network and storage footprints.
+* **`--debug`**: Embeds source positions and local-variable debug symbols for VM error reporting, including named values in `ScriptException.locals`. Disables dead-code elimination to preserve unused locals; other optimizations still apply. Works with directory inputs, compression, and the optional key. Omit it for smaller release binaries. Debug information does not reconstruct original source, and error logs containing local values may expose sensitive data.
 
 #### Bytecode Inspection (`inspect`)
 ```bash
