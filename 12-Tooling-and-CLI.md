@@ -12,12 +12,12 @@ Bytecode compilation & inspection CLI (`haxelib run haxiom bc/inspect`), metadat
 
 ## 1. Metadata Limitation in Guest Scripts
 
-### The Limitation
-Haxe's own built-in metadata (such as `@:keep`, `@:deprecated`, etc.) and general custom metadata tags are **not supported** inside Haxiom guest scripts. 
+### Supported Metadata and Limits
+Haxiom supports metadata in guest scripts, including selected Haxe built-in tags and custom annotations. Support has three distinct meanings:
 
-While Haxiom's parser will successfully parse metadata notation (using the `@` symbol), the runtime interpreter and Bytecode VM ignore metadata annotations attached to classes, methods, fields, and expressions. 
-
-* **Host vs. Guest**: Custom metadata annotations on *host* classes registered via FFI are retrievable using Haxiom's Meta API, but you cannot declare or access runtime metadata compiled *inside* a guest script.
+* **Implemented behavior**: `@:keep` and `@:keepSub` affect guest DCE; `@:access`, `@:allow`, and `@:noPrivateAccess` affect guest private-member access checks. See [Supported Built-In Metadata Tags](05-Language-Syntax-and-Operators#10-supported-built-in-metadata-tags). These guest visibility controls do not grant access to unexposed host APIs. Haxiom-specific tags such as `@:haxiom.resource` and `@:haxiom.async` also have engine-defined behavior.
+* **Guest reflection**: Custom annotations can be declared on guest types and members. Haxiom's `haxe.rtti.Meta` implementation exposes metadata for supported guest descriptors through `getType`, `getFields`, and `getStatics`; reflection is not limited to host classes. Its representation is not a guarantee of full parity with native Haxe metadata reflection.
+* **Compiler semantics are selective**: Accepting or retaining a tag does not automatically implement its native Haxe compiler behavior. For example, Haxiom does not currently implement `@:deprecated` compiler warnings. Unrecognized annotations do not acquire compiler, macro, or target-code-injection behavior merely by being present.
 
 ---
 
